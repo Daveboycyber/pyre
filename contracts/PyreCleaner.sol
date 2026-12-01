@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
+import { IPayable } from "@reactive/interfaces/IPayable.sol";
+import { AbstractCallback } from "@reactive/base/AbstractCallback.sol";
+
 /// @title PyreCleaner
 /// @notice Destination-side contract that receives callbacks from PyreReactive
 ///         and performs (or records) autonomous cleaning actions.
 /// @dev Deploy on Base Sepolia / Unichain Sepolia. Fund so the callback proxy can charge it.
 ///      First argument of the callback is the reactive contract address injected by the system.
-contract PyreCleaner {
-    address public immutable callbackProxy;   // service provider that delivers callbacks
-    address public immutable authorizedReactive; // the PyreReactive contract we trust
-
+contract PyreCleaner is AbstractCallback {
     event CleanExecuted(
         address indexed reactive,
         address indexed wallet,
@@ -18,23 +18,10 @@ contract PyreCleaner {
         bool isApproval
     );
 
-    error NotAuthorized();
-    error CallbackNotAuthorized();
-
-    constructor(address callbackProxy_, address authorizedReactive_) payable {
-        callbackProxy = callbackProxy_;
-        authorizedReactive = authorizedReactive_;
-    }
-
-    modifier onlyServiceProvider() {
-        if (msg.sender != callbackProxy) revert NotAuthorized();
-        _;
-    }
-
-    modifier onlyCallbackSender(address reactive_) {
-        if (reactive_ != authorizedReactive) revert CallbackNotAuthorized();
-        _;
-    }
+    constructor(IPayable callbackProxy_, address authorizedReactive_)
+        payable
+        AbstractCallback(callbackProxy_, authorizedReactive_)
+    {}
 
     /// @notice Entry point called by the callback proxy.
     /// @param reactive_ Injected by the system (first reserved address argument).
@@ -51,6 +38,4 @@ contract PyreCleaner {
 
         emit CleanExecuted(reactive_, wallet, token, amount, isApproval);
     }
-
-    receive() external payable {}
 }
