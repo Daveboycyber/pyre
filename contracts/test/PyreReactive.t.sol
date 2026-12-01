@@ -6,13 +6,14 @@ import "../PyreReactive.sol";
 import "../PyreCleaner.sol";
 import { IPayable } from "@reactive/interfaces/IPayable.sol";
 import { ISystemContract } from "@reactive/interfaces/ISystemContract.sol";
+import { ISubscriptionService } from "@reactive/interfaces/ISubscriptionService.sol";
 
 contract PyreReactiveTest is Test {
     PyreReactive reactive;
     PyreCleaner cleaner;
 
     address constant SYSTEM = 0x8888888888888888888888888888888888888888;
-    address constant CALLBACK_PROXY = address(0xCA11);
+    address payable constant CALLBACK_PROXY = payable(address(0xCA11));
     uint256 constant ORIGIN_CHAIN = 84532; // Base Sepolia
 
     function setUp() public {
@@ -22,7 +23,7 @@ contract PyreReactiveTest is Test {
         // Mock subscribe so constructor doesn't revert
         vm.mockCall(
             SYSTEM,
-            abi.encodeWithSelector(ISystemContract.subscribe.selector),
+            abi.encodeWithSelector(ISubscriptionService.subscribe.selector),
             ""
         );
 
