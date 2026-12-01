@@ -59,8 +59,14 @@ jobs:
       - name: Install forge-std
         run: forge install foundry-rs/forge-std@v1.10.0 --no-git
 
+      - name: Install reactive-lib-omni
+        run: forge install Reactive-Network/reactive-lib-omni@v0.1.0 --no-git
+
       - name: Build
         run: forge build --sizes
 
       - name: Test
         run: forge test -vvv
+
+      - name: Build (reactive profile, solc 0.8.29)
+        run: FOUNDRY_PROFILE=reactive forge build

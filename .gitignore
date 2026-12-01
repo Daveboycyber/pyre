@@ -19,5 +19,6 @@ AGENTS.project.md
 
 # Foundry (contracts/)
 contracts/out
+contracts/out-reactive
 contracts/cache
 contracts/lib

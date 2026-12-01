@@ -195,24 +195,88 @@ A fee change takes effect immediately. Users with a transaction already in fligh
 
 ## Reactive Omni Buildathon (branch `reactive-omni-buildathon`)
 
-This branch adds the autonomous cleaning path for the Reactive Omni Buildathon.
+Autonomous cleaning: when a protected wallet receives a spam token or grants a risky approval on Base Sepolia, Reactive Network notices and Pyre burns the token or revokes the approval, without the user signing anything.
 
 | Contract | Role | Chain |
 |---|---|---|
-| [`PyreReactive.sol`](PyreReactive.sol) | Subscribes to Transfer/Approval events and requests callbacks | Lasna (5318007) |
-| [`PyreCleaner.sol`](PyreCleaner.sol) | Receives authenticated callbacks and executes (or records) clean actions | Base Sepolia / Unichain Sepolia |
+| [`PyreReactive.sol`](PyreReactive.sol) | Watches the protected wallets' ERC-20 `Transfer` (incoming) and `Approval` events and requests a callback | Lasna (5318007) |
+| [`PyreCleaner.sol`](PyreCleaner.sol) | Receives authenticated callbacks, applies the wallet's policy, tells its guard what to do | Base Sepolia (84532) |
+| [`PyreGuard.sol`](PyreGuard.sol) | EIP-7702 delegate. Only the cleaner can call it, and only to set an allowance to 0 or send a token to `0x…dEaD` | Base Sepolia, the user's own wallet |
 
-### Quick start
+```
+Base Sepolia                      Lasna                         Base Sepolia
+spam Transfer / Approval  ──►  PyreReactive.react()  ──►  callback proxy ──► PyreCleaner.onCleanRequest
+ (to/owner = wallet)            narrowed subscriptions          │                 │ policy + 7702 check
+                                                                │                 ▼
+                                                                └────────►  wallet (PyreGuard) ── burn / revoke
+```
+
+### What gets cleaned
+
+A wallet opts in with `PyreCleaner.setPolicy(enabled, burnUntrusted, revokeUnlimited)`, called from the wallet itself, and must be delegated to the cleaner's `guard()`.
+
+| Event | Cleaned when | Never when |
+|---|---|---|
+| Incoming `Transfer` | token is on Pyre's global spam list or the wallet's own spam list, or `burnUntrusted` is on | the wallet trusts the token (`setTrustedTokens`) |
+| `Approval` | spender is on a global or wallet block list, or `revokeUnlimited` is on and the approval is unlimited | the wallet trusts the spender (`setTrustedSpenders`) |
+
+Zero-value events are ignored: zero transfers (address poisoning) leave nothing to burn, and zero approvals are revocations, including the cleaner's own, so there's no feedback loop. ERC-721 events (same signatures, no data) are ignored too. A token that reverts or burns gas makes the callback emit `CleanExecuted(..., success: false)` instead of reverting.
+
+### Why the subscriptions are per wallet
+
+The first version subscribed to `Transfer`/`Approval` from **any** contract with all topics wildcarded. That fires `react()` plus a paid callback for every ERC-20 event on Base Sepolia, so debt grew faster than deposits could clear it and subscriptions stayed inactive. `PyreReactive` now subscribes only to `Transfer(*, wallet)` and `Approval(wallet, *)` for each protected wallet. Add or remove wallets with `watch` / `unwatch` (owner only).
+
+### Deploy
+
+Both contracts must trust each other's address, so predict the reactive address first. Use one deployer key on both chains, and send nothing else from it on Lasna between the two steps.
 
 ```bash
 cd contracts
-forge install Reactive-Network/reactive-lib-omni
-# then update remappings and switch the contracts to inherit AbstractReactive / AbstractCallback
-forge test
+export PRIVATE_KEY=0x...                        # deployer, never commit
+export LASNA_RPC=https://lasna-rpc.rnk.dev/
+export BASE_SEPOLIA_RPC=https://sepolia.base.org
+export DEPLOYER=$(cast wallet address --private-key $PRIVATE_KEY)
+export AUTHORIZED_REACTIVE=$(cast compute-address $DEPLOYER --nonce $(cast nonce $DEPLOYER --rpc-url $LASNA_RPC) | awk '{print $NF}')
+
+# 1. Base Sepolia: PyreCleaner (funded 0.01 ETH for callbacks) + PyreGuard
+FOUNDRY_PROFILE=reactive forge script script/DeployPyreCleaner.s.sol --rpc-url $BASE_SEPOLIA_RPC --broadcast
+export CLEANER=0x...                            # from the output
+export GUARD=0x...
+
+# 2. Lasna: PyreReactive (funded 1 REACT), refuses to deploy if the address doesn't match
+export WALLETS=0xWallet1,0xWallet2
+FOUNDRY_PROFILE=reactive forge script script/DeployPyreReactive.s.sol --rpc-url $LASNA_RPC --broadcast
+export REACTIVE=$AUTHORIZED_REACTIVE
+
+# Sanity checks
+cast call $CLEANER "_CALLBACK_SENDER()(address)" --rpc-url $BASE_SEPOLIA_RPC   # == $REACTIVE
+cast call 0x8888888888888888888888888888888888888888 "debt(address)(uint256)" $REACTIVE --rpc-url $LASNA_RPC   # 0
 ```
 
-Next steps to complete the loop:
-1. Deploy PyreCleaner on Base Sepolia (or Unichain Sepolia) with the correct callback proxy address.
-2. Deploy PyreReactive on Lasna, funding it, and point it at the cleaner.
-3. Trigger a Transfer or Approval on the origin chain and capture the three tx hashes (origin → reactive → callback).
-4. Replace the TODO cleaning logic with real burn / revoke (re-using the original Pyre rules).
+If the reactive contract ever has debt, pay it from its balance with `cast send $REACTIVE "coverDebt()" --value <wei> --rpc-url $LASNA_RPC --private-key $PRIVATE_KEY`.
+
+### Demo: origin → reactive → callback
+
+```bash
+export WALLET_KEY=0x...                          # a protected test wallet (one of $WALLETS)
+export WALLET=$(cast wallet address --private-key $WALLET_KEY)
+
+# Delegate the wallet to PyreGuard (EIP-7702) and opt in, in one transaction
+cast send $CLEANER "setPolicy(bool,bool,bool)" true true true \
+  --auth $GUARD --private-key $WALLET_KEY --rpc-url $BASE_SEPOLIA_RPC
+cast call $CLEANER "isDelegated(address)(bool)" $WALLET --rpc-url $BASE_SEPOLIA_RPC   # true
+
+# Origin tx: an unlimited approval to some spender
+cast send $TOKEN "approve(address,uint256)" 0x000000000000000000000000000000000000bad1 \
+  $(cast max-uint) --private-key $WALLET_KEY --rpc-url $BASE_SEPOLIA_RPC
+```
+
+Then find the reactive transaction on [Lasna Reactscan](https://lasna.reactscan.net) (the `CleanRequested` event on `$REACTIVE`) and the callback on Base Sepolia (the `CleanExecuted` event on `$CLEANER`). After that, `allowance(wallet, 0x…bad1)` is 0. To show a burn, send any token the wallet doesn't trust to `$WALLET`.
+
+### Limitations
+
+- **Trust model.** A compromised cleaner owner or reactive contract can burn tokens or revoke approvals of opted-in wallets. It can't move funds anywhere else. Use `setTrustedTokens` / `setTrustedSpenders` for anything that matters.
+- **`burnUntrusted` is aggressive.** It burns every incoming token that isn't trusted, so it's meant for burner/demo wallets. Real wallets should rely on the spam lists.
+- **Spam costs gas.** Anyone can send tokens to a watched wallet, and each one costs a reactive execution and a callback. Keep both contracts funded and watch their balances.
+- **One guard per cleaner.** Changing `guard` means wallets have to delegate again.
+- Base Sepolia only for now. Robinhood Chain isn't a Reactive origin chain yet.
