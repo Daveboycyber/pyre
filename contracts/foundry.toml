@@ -1,11 +1,28 @@
-# Foundry project for PyreBatch + Reactive Omni contracts.
+# Foundry project for PyreBatch + the Reactive Omni contracts. Run from this folder: `forge test`.
+# The default profile matches the live PyreBatch deployment (solc 0.8.37, optimizer off) so
+# its bytecode stays reproducible. Deploy the reactive contracts with FOUNDRY_PROFILE=reactive
+# (solc 0.8.29, the version reactive-lib-omni targets and the one already proven on Lasna).
 [profile.default]
 src = "."
 test = "test"
 script = "script"
 out = "out"
 libs = ["lib"]
+solc = "0.8.37"
+optimizer = false
+remappings = [
+    "forge-std/=lib/forge-std/src/",
+    "@reactive/=lib/reactive-lib-omni/src/"
+]
+
+[profile.reactive]
+src = "."
+test = "test"
+script = "script"
+out = "out-reactive"
+libs = ["lib"]
 solc = "0.8.29"
+evm_version = "cancun"
 optimizer = false
 remappings = [
     "forge-std/=lib/forge-std/src/",
