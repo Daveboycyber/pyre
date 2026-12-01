@@ -190,3 +190,29 @@ cast send $ADDR "acceptOwnership()"                      --rpc-url $RPC --privat
 ```
 
 A fee change takes effect immediately. Users with a transaction already in flight are protected: a higher fee reverts their transaction instead of charging more.
+
+---
+
+## Reactive Omni Buildathon (branch `reactive-omni-buildathon`)
+
+This branch adds the autonomous cleaning path for the Reactive Omni Buildathon.
+
+| Contract | Role | Chain |
+|---|---|---|
+| [`PyreReactive.sol`](PyreReactive.sol) | Subscribes to Transfer/Approval events and requests callbacks | Lasna (5318007) |
+| [`PyreCleaner.sol`](PyreCleaner.sol) | Receives authenticated callbacks and executes (or records) clean actions | Base Sepolia / Unichain Sepolia |
+
+### Quick start
+
+```bash
+cd contracts
+forge install Reactive-Network/reactive-lib-omni
+# then update remappings and switch the contracts to inherit AbstractReactive / AbstractCallback
+forge test
+```
+
+Next steps to complete the loop:
+1. Deploy PyreCleaner on Base Sepolia (or Unichain Sepolia) with the correct callback proxy address.
+2. Deploy PyreReactive on Lasna, funding it, and point it at the cleaner.
+3. Trigger a Transfer or Approval on the origin chain and capture the three tx hashes (origin → reactive → callback).
+4. Replace the TODO cleaning logic with real burn / revoke (re-using the original Pyre rules).
