@@ -1,61 +1,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.29;
 
-// After `forge install Reactive-Network/reactive-lib-omni` and remapping,
-// replace the local interfaces below with:
-// import { AbstractReactive } from "@reactive/src/base/AbstractReactive.sol";
-// import { IReactive } from "@reactive/src/interfaces/IReactive.sol";
-// import { ISystemContract } from "@reactive/src/interfaces/ISystemContract.sol";
-// and inherit AbstractReactive.
-
-interface ISystemContract {
-    struct CallbackConfiguration_V_1_0 {
-        uint256 chainId;
-        address recipient;
-        uint64 gasLimit;
-        bytes payload;
-    }
-
-    function subscribe(
-        uint256 chainId_,
-        address contract_,
-        uint256 topic0_,
-        uint256 topic1_,
-        uint256 topic2_,
-        uint256 topic3_
-    ) external;
-
-    function requestCallbackV_1_0(CallbackConfiguration_V_1_0 memory config_) external;
-}
-
-interface IReactive {
-    struct LogRecord {
-        uint256 chainId;
-        address contractAddress;
-        uint256 topic0;
-        uint256 topic1;
-        uint256 topic2;
-        uint256 topic3;
-        bytes data;
-        uint256 blockNumber;
-        uint256 opCode;
-        uint256 blockHash;
-        uint256 txHash;
-        uint256 logIndex;
-    }
-
-    function react(LogRecord memory log_) external;
-}
+import { ISystemContract } from "@reactive/interfaces/ISystemContract.sol";
+import { IReactive } from "@reactive/interfaces/IReactive.sol";
+import { AbstractReactive } from "@reactive/base/AbstractReactive.sol";
 
 /// @title PyreReactive
 /// @notice Reactive contract that watches ERC-20 Transfer / Approval events and
 ///         requests a callback to PyreCleaner for autonomous spam / approval cleanup.
 /// @dev Deploy on Lasna (5318007). Fund the contract on deploy or via receive().
 ///      First argument of every callback payload is reserved and overwritten by the system.
-contract PyreReactive {
-    ISystemContract public constant SYSTEM = ISystemContract(0x8888888888888888888888888888888888888888);
-    uint256 public constant REACTIVE_IGNORE = 0xa65f96fc951c35ead38878e0f0b7a3c744a6f5ccc1476b313353ce31712313ad;
-
+contract PyreReactive is AbstractReactive {
     uint256 public immutable originChainId;
     address public immutable destinationCleaner;
     uint64 public constant CALLBACK_GAS_LIMIT = 500_000;
@@ -64,11 +19,6 @@ contract PyreReactive {
     uint256 public constant APPROVAL_TOPIC = 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925;
 
     event CleanRequested(address indexed wallet, address indexed token, bool isApproval);
-
-    modifier onlySystem() {
-        require(msg.sender == address(SYSTEM), "NotAuthorized");
-        _;
-    }
 
     constructor(uint256 originChainId_, address destinationCleaner_) payable {
         originChainId = originChainId_;
@@ -80,7 +30,7 @@ contract PyreReactive {
     }
 
     /// @inheritdoc IReactive
-    function react(IReactive.LogRecord memory log_) external onlySystem {
+    function react(LogRecord memory log_) external onlySystem {
         if (log_.topic0 != TRANSFER_TOPIC && log_.topic0 != APPROVAL_TOPIC) return;
 
         bool isApproval = log_.topic0 == APPROVAL_TOPIC;
@@ -107,6 +57,4 @@ contract PyreReactive {
 
         emit CleanRequested(wallet, token, isApproval);
     }
-
-    receive() external payable {}
 }
