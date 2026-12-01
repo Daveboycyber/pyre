@@ -1,11 +1,13 @@
-# Foundry project for PyreBatch. Run from this folder: `forge test`.
-# Compiler settings match the live deployment so bytecode stays reproducible.
+# Foundry project for PyreBatch + Reactive Omni contracts.
 [profile.default]
 src = "."
 test = "test"
 script = "script"
 out = "out"
 libs = ["lib"]
-solc = "0.8.37"
+solc = "0.8.29"
 optimizer = false
-remappings = ["forge-std/=lib/forge-std/src/"]
+remappings = [
+    "forge-std/=lib/forge-std/src/",
+    "@reactive/=lib/reactive-lib-omni/src/"
+]
