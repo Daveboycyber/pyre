@@ -197,11 +197,11 @@ A fee change takes effect immediately. Users with a transaction already in fligh
 
 Autonomous cleaning: when a protected wallet receives a spam token or grants a risky approval on Base Sepolia, Reactive Network notices and Pyre burns the token or revokes the approval, without the user signing anything.
 
-| Contract | Role | Chain |
-|---|---|---|
-| [`PyreReactive.sol`](PyreReactive.sol) | Watches the protected wallets' ERC-20 `Transfer` (incoming) and `Approval` events and requests a callback | Lasna (5318007) |
-| [`PyreCleaner.sol`](PyreCleaner.sol) | Receives authenticated callbacks, applies the wallet's policy, tells its guard what to do | Base Sepolia (84532) |
-| [`PyreGuard.sol`](PyreGuard.sol) | EIP-7702 delegate. Only the cleaner can call it, and only to set an allowance to 0 or send a token to `0x…dEaD` | Base Sepolia, the user's own wallet |
+| Contract | Role | Chain | Address |
+|---|---|---|---|
+| [`PyreReactive.sol`](PyreReactive.sol) | Watches protected wallets' ERC-20 Transfer (incoming) and Approval events and requests a callback | Lasna (5318007) | [`0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5`](https://lasna.reactscan.net/address/0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5) |
+| [`PyreCleaner.sol`](PyreCleaner.sol) | Receives authenticated callbacks, applies the wallet's policy, tells its guard what to do | Base Sepolia (84532) | [`0x268B8DD4c541419010Bd45A36Fb576738f086Aee`](https://sepolia.basescan.org/address/0x268B8DD4c541419010Bd45A36Fb576738f086Aee) |
+| [`PyreGuard.sol`](PyreGuard.sol) | EIP-7702 delegate. Only the cleaner can call it, and only to set an allowance to 0 or send a token to `0x…dEaD` | Base Sepolia | `0x9F220C9d986f031a0c8E64cfc8D83C288d794e50` |
 
 ```
 Base Sepolia                      Lasna                         Base Sepolia
@@ -210,6 +210,14 @@ spam Transfer / Approval  ──►  PyreReactive.react()  ──►  callback p
                                                                 │                 ▼
                                                                 └────────►  wallet (PyreGuard) ── burn / revoke
 ```
+
+### Live proof (origin → reactive → callback)
+
+| Step | Chain | Transaction |
+|---|---|---|
+| Origin Transfer | Base Sepolia | [`0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5`](https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5) |
+| Reactive execution | Lasna | [`0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb`](https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb) |
+| Callback delivered | Base Sepolia | [`0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707`](https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707) |
 
 ### What gets cleaned
 
