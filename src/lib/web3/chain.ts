@@ -21,6 +21,23 @@ export const robinhoodChain = defineChain({
   testnet: false,
 });
 
+/** Base Sepolia — origin chain for the Reactive Omni demo. */
+export const baseSepolia = defineChain({
+  id: 84532,
+  name: "Base Sepolia",
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: {
+    default: { http: ["https://sepolia.base.org"] },
+  },
+  blockExplorers: {
+    default: {
+      name: "BaseScan Sepolia",
+      url: "https://sepolia.basescan.org",
+    },
+  },
+  testnet: true,
+});
+
 export const DEAD_ADDRESS = "0x000000000000000000000000000000000000dEaD" as const;
 
 export const WETH_ADDRESS =
