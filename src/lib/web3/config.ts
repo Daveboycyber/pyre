@@ -1,6 +1,6 @@
 import { createConfig, http, injected } from "wagmi";
 import { walletConnect } from "wagmi/connectors";
-import { robinhoodChain } from "./chain.ts";
+import { baseSepolia, robinhoodChain } from "./chain.ts";
 
 /**
  * Reown / WalletConnect Cloud project ID.
@@ -46,10 +46,11 @@ const connectors = [
 ];
 
 export const wagmiConfig = createConfig({
-  chains: [robinhoodChain],
+  chains: [robinhoodChain, baseSepolia],
   connectors,
   transports: {
     [robinhoodChain.id]: http(robinhoodChain.rpcUrls.default.http[0]),
+    [baseSepolia.id]: http(baseSepolia.rpcUrls.default.http[0]),
   },
   multiInjectedProviderDiscovery: true,
   ssr: true,
