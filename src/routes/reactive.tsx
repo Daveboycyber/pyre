@@ -71,24 +71,25 @@ function ReactiveDemo() {
   }
 
   return (
-    <div className="fixed inset-0 bg-black text-white overflow-auto">
-      <div className="max-w-xl mx-auto p-6">
-        <h1 className="text-3xl font-serif mb-2">Pyre Reactive</h1>
-        <p className="text-sm text-neutral-400 mb-6">
+    <div style={{ position: "fixed", inset: 0, background: "#000", color: "#fff", overflow: "auto", padding: "24px" }}>
+      <div style={{ maxWidth: "560px", margin: "0 auto" }}>
+        <h1 style={{ fontSize: "28px", marginBottom: "8px" }}>Pyre Reactive</h1>
+        <p style={{ color: "#999", marginBottom: "24px", fontSize: "14px" }}>
           Autonomous spam / approval cleaner on Base Sepolia (demo).
         </p>
 
         {!isConnected && (
-          <div className="space-y-3">
-            <p className="text-amber-400">Connect a wallet to continue.</p>
-            <div className="flex flex-wrap gap-2">
+          <div>
+            <p style={{ color: "#fbbf24", marginBottom: "12px" }}>Connect a wallet to continue.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {connectors.length === 0 && <p style={{ color: "#666" }}>No wallets detected. Install MetaMask or use an injected wallet.</p>}
               {connectors.map((c) => (
                 <button
-                  key={c.uid}
-                  className="px-4 py-2 bg-lime-400 text-black rounded text-sm"
+                  key={c.id || c.name}
+                  style={{ padding: "8px 16px", background: "#a3e635", color: "#000", border: "none", borderRadius: "6px", cursor: "pointer" }}
                   onClick={() => connect({ connector: c })}
                 >
-                  {c.name}
+                  {c.name || "Wallet"}
                 </button>
               ))}
             </div>
@@ -97,7 +98,7 @@ function ReactiveDemo() {
 
         {isConnected && !onBase && (
           <button
-            className="px-4 py-2 bg-lime-400 text-black rounded"
+            style={{ padding: "8px 16px", background: "#a3e635", color: "#000", border: "none", borderRadius: "6px", cursor: "pointer" }}
             onClick={() => switchChain({ chainId: baseSepolia.id })}
           >
             Switch to Base Sepolia
@@ -105,18 +106,16 @@ function ReactiveDemo() {
         )}
 
         {isConnected && onBase && address && (
-          <div className="space-y-4">
-            <div className="text-sm space-y-1">
-              <p>Wallet: <span className="font-mono">{address}</span></p>
+          <div>
+            <div style={{ fontSize: "14px", marginBottom: "16px" }}>
+              <p>Wallet: <span style={{ fontFamily: "monospace" }}>{address}</span></p>
               <p>Policy enabled: {enabled ? "yes" : "no"}</p>
               <p>Delegated to PyreGuard: {isDelegated ? "yes" : "no"}</p>
-              <p className="text-xs text-neutral-500">
-                Guard: {PYRE_GUARD_BASE_SEPOLIA}
-              </p>
+              <p style={{ fontSize: "12px", color: "#666" }}>Guard: {PYRE_GUARD_BASE_SEPOLIA}</p>
             </div>
 
             <button
-              className="px-4 py-2 bg-lime-400 text-black rounded disabled:opacity-50"
+              style={{ padding: "8px 16px", background: "#a3e635", color: "#000", border: "none", borderRadius: "6px", cursor: "pointer", opacity: (isPending || enabled) ? 0.5 : 1 }}
               disabled={isPending || enabled}
               onClick={enable}
             >
@@ -124,7 +123,7 @@ function ReactiveDemo() {
             </button>
 
             {!isDelegated && (
-              <p className="text-xs text-neutral-400">
+              <p style={{ fontSize: "12px", color: "#999", marginTop: "16px" }}>
                 After enabling the policy, delegate this wallet to PyreGuard via EIP-7702
                 (cast send --auth or a 7702-capable wallet). Then any spam transfer or
                 risky approval will be cleaned without further signatures.
@@ -132,20 +131,20 @@ function ReactiveDemo() {
             )}
 
             {enabled && isDelegated && (
-              <p className="text-lime-400 text-sm">
+              <p style={{ color: "#a3e635", fontSize: "14px", marginTop: "16px" }}>
                 Ready. Send a spam transfer or unlimited approval to this wallet to see the autonomous clean.
               </p>
             )}
 
-            <div className="pt-4 border-t border-neutral-800">
-              <p className="text-xs text-neutral-500 mb-2">Live proof (origin → reactive → callback)</p>
-              <ul className="text-xs space-y-1">
+            <div style={{ marginTop: "24px", paddingTop: "16px", borderTop: "1px solid #333" }}>
+              <p style={{ fontSize: "12px", color: "#666", marginBottom: "8px" }}>Live proof (origin → reactive → callback)</p>
+              <ul style={{ fontSize: "12px", listStyle: "none", padding: 0 }}>
                 {PROOF.map((p) => (
-                  <li key={p.hash}>
-                    <a href={p.url} target="_blank" rel="noreferrer" className="text-lime-400 hover:underline">
+                  <li key={p.hash} style={{ marginBottom: "4px" }}>
+                    <a href={p.url} target="_blank" rel="noreferrer" style={{ color: "#a3e635" }}>
                       {p.label}
                     </a>
-                    <span className="text-neutral-500 ml-1 font-mono">
+                    <span style={{ color: "#666", marginLeft: "8px", fontFamily: "monospace" }}>
                       {p.hash.slice(0, 10)}…{p.hash.slice(-6)}
                     </span>
                   </li>
