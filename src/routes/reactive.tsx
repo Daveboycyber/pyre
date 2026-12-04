@@ -70,75 +70,77 @@ function ReactiveDemo() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white p-6 max-w-xl mx-auto">
-      <h1 className="text-3xl font-serif mb-2">Pyre Reactive</h1>
-      <p className="text-sm text-neutral-400 mb-6">
-        Autonomous spam / approval cleaner on Base Sepolia (demo).
-      </p>
+    <div className="fixed inset-0 bg-black text-white overflow-auto">
+      <div className="max-w-xl mx-auto p-6">
+        <h1 className="text-3xl font-serif mb-2">Pyre Reactive</h1>
+        <p className="text-sm text-neutral-400 mb-6">
+          Autonomous spam / approval cleaner on Base Sepolia (demo).
+        </p>
 
-      {!isConnected && (
-        <p className="text-amber-400">Connect a wallet to continue.</p>
-      )}
+        {!isConnected && (
+          <p className="text-amber-400">Connect a wallet to continue.</p>
+        )}
 
-      {isConnected && !onBase && (
-        <button
-          className="px-4 py-2 bg-lime-400 text-black rounded"
-          onClick={() => switchChain({ chainId: baseSepolia.id })}
-        >
-          Switch to Base Sepolia
-        </button>
-      )}
-
-      {isConnected && onBase && address && (
-        <div className="space-y-4">
-          <div className="text-sm space-y-1">
-            <p>Wallet: <span className="font-mono">{address}</span></p>
-            <p>Policy enabled: {enabled ? "yes" : "no"}</p>
-            <p>Delegated to PyreGuard: {isDelegated ? "yes" : "no"}</p>
-            <p className="text-xs text-neutral-500">
-              Guard: {PYRE_GUARD_BASE_SEPOLIA}
-            </p>
-          </div>
-
+        {isConnected && !onBase && (
           <button
-            className="px-4 py-2 bg-lime-400 text-black rounded disabled:opacity-50"
-            disabled={isPending || enabled}
-            onClick={enable}
+            className="px-4 py-2 bg-lime-400 text-black rounded"
+            onClick={() => switchChain({ chainId: baseSepolia.id })}
           >
-            {isPending ? "Confirm in wallet…" : "Enable autonomous cleaner"}
+            Switch to Base Sepolia
           </button>
+        )}
 
-          {!isDelegated && (
-            <p className="text-xs text-neutral-400">
-              After enabling the policy, delegate this wallet to PyreGuard via EIP-7702
-              (cast send --auth or a 7702-capable wallet). Then any spam transfer or
-              risky approval will be cleaned without further signatures.
-            </p>
-          )}
+        {isConnected && onBase && address && (
+          <div className="space-y-4">
+            <div className="text-sm space-y-1">
+              <p>Wallet: <span className="font-mono">{address}</span></p>
+              <p>Policy enabled: {enabled ? "yes" : "no"}</p>
+              <p>Delegated to PyreGuard: {isDelegated ? "yes" : "no"}</p>
+              <p className="text-xs text-neutral-500">
+                Guard: {PYRE_GUARD_BASE_SEPOLIA}
+              </p>
+            </div>
 
-          {enabled && isDelegated && (
-            <p className="text-lime-400 text-sm">
-              Ready. Send a spam transfer or unlimited approval to this wallet to see the autonomous clean.
-            </p>
-          )}
+            <button
+              className="px-4 py-2 bg-lime-400 text-black rounded disabled:opacity-50"
+              disabled={isPending || enabled}
+              onClick={enable}
+            >
+              {isPending ? "Confirm in wallet…" : "Enable autonomous cleaner"}
+            </button>
 
-          <div className="pt-4 border-t border-neutral-800">
-            <p className="text-xs text-neutral-500 mb-2">Live proof (origin → reactive → callback)</p>
-            <ul className="text-xs space-y-1">
-              {PROOF.map((p) => (
-                <li key={p.hash}>
-                  <a href={p.url} target="_blank" rel="noreferrer" className="text-lime-400 hover:underline">
-                    {p.label}
-                  </a>
-                  <span className="text-neutral-500 ml-1 font-mono">
-                    {p.hash.slice(0, 10)}…{p.hash.slice(-6)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {!isDelegated && (
+              <p className="text-xs text-neutral-400">
+                After enabling the policy, delegate this wallet to PyreGuard via EIP-7702
+                (cast send --auth or a 7702-capable wallet). Then any spam transfer or
+                risky approval will be cleaned without further signatures.
+              </p>
+            )}
+
+            {enabled && isDelegated && (
+              <p className="text-lime-400 text-sm">
+                Ready. Send a spam transfer or unlimited approval to this wallet to see the autonomous clean.
+              </p>
+            )}
+
+            <div className="pt-4 border-t border-neutral-800">
+              <p className="text-xs text-neutral-500 mb-2">Live proof (origin → reactive → callback)</p>
+              <ul className="text-xs space-y-1">
+                {PROOF.map((p) => (
+                  <li key={p.hash}>
+                    <a href={p.url} target="_blank" rel="noreferrer" className="text-lime-400 hover:underline">
+                      {p.label}
+                    </a>
+                    <span className="text-neutral-500 ml-1 font-mono">
+                      {p.hash.slice(0, 10)}…{p.hash.slice(-6)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
