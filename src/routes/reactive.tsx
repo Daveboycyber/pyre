@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useAccount, useReadContract, useWriteContract, useSwitchChain } from "wagmi";
+import { useAccount, useConnect, useReadContract, useWriteContract, useSwitchChain } from "wagmi";
 import { baseSepolia } from "@/lib/web3/chain";
 import {
   PYRE_CLEANER_BASE_SEPOLIA,
@@ -31,6 +31,7 @@ const PROOF = [
 
 function ReactiveDemo() {
   const { address, isConnected, chain } = useAccount();
+  const { connect, connectors } = useConnect();
   const { switchChain } = useSwitchChain();
   const { writeContract, isPending } = useWriteContract();
 
@@ -78,7 +79,20 @@ function ReactiveDemo() {
         </p>
 
         {!isConnected && (
-          <p className="text-amber-400">Connect a wallet to continue.</p>
+          <div className="space-y-3">
+            <p className="text-amber-400">Connect a wallet to continue.</p>
+            <div className="flex flex-wrap gap-2">
+              {connectors.map((c) => (
+                <button
+                  key={c.uid}
+                  className="px-4 py-2 bg-lime-400 text-black rounded text-sm"
+                  onClick={() => connect({ connector: c })}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
 
         {isConnected && !onBase && (
