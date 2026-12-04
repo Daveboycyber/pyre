@@ -3,45 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pyre Reactive Demo</title>
+  <title>Pyre Reactive — Set It and Forget It</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
   <style>
-    body { background: #000; color: #fff; font-family: system-ui, sans-serif; padding: 24px; max-width: 640px; margin: 0 auto; }
-    button { background: #a3e635; color: #000; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    a { color: #a3e635; }
-    .mono { font-family: monospace; font-size: 13px; word-break: break-all; }
-    .muted { color: #888; font-size: 13px; }
-    .warn { color: #fbbf24; }
-    h1 { font-size: 28px; margin-bottom: 4px; }
+    :root {
+      --bg: #1c1c1c;
+      --fg: #f4f4f0;
+      --muted: #a3a3a3;
+      --primary: #ccff00;
+      --surface: #2a2a2a;
+      --border: rgba(204, 255, 0, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 80px; }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    h1 {
+      font-family: "Instrument Serif", serif;
+      font-size: 48px;
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 8px 0 12px;
+    }
+    .sub { color: var(--muted); margin: 0 0 32px; font-size: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    button {
+      background: var(--primary);
+      color: #1c1c1c;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; word-break: break-all; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+    .row span:first-child { color: var(--muted); }
+    .status-yes { color: var(--primary); }
+    .proof { margin-top: 32px; }
+    .proof li { margin: 6px 0; font-size: 14px; }
+    .footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <h1>Pyre Reactive</h1>
-  <p class="muted">Autonomous spam / approval cleaner — Base Sepolia demo</p>
+  <div class="wrap">
+    <p class="eyebrow">Reactive Omni Buildathon</p>
+    <h1>Set it and forget it.</h1>
+    <p class="sub">Autonomous spam and approval cleaner on Base Sepolia. Turn it on once — Reactive Network handles the rest.</p>
 
-  <div id="status">
-    <p class="warn">Not connected</p>
-    <button id="connect">Connect Wallet</button>
-  </div>
+    <div class="card" id="status">
+      <p style="margin:0 0 12px; color:var(--muted);">Connect a wallet to opt in.</p>
+      <button id="connect">Connect Wallet</button>
+    </div>
 
-  <div id="actions" style="display:none; margin-top:20px;">
-    <p>Wallet: <span id="addr" class="mono"></span></p>
-    <p>Chain: <span id="chain"></span></p>
-    <p>Policy enabled: <span id="policy">—</span></p>
-    <p>Delegated: <span id="delegated">—</span></p>
-    <button id="enable" style="margin-top:8px;">Enable autonomous cleaner</button>
-    <p id="msg" class="muted" style="margin-top:12px;"></p>
-  </div>
+    <div id="actions" style="display:none;">
+      <div class="card">
+        <div class="row"><span>Wallet</span> <span id="addr" class="mono"></span></div>
+        <div class="row"><span>Chain</span> <span id="chain"></span></div>
+        <div class="row"><span>Policy enabled</span> <span id="policy">—</span></div>
+        <div class="row"><span>Delegated to Guard</span> <span id="delegated">—</span></div>
+        <div style="margin-top:16px;">
+          <button id="enable">Enable autonomous cleaner</button>
+        </div>
+        <p id="msg" class="muted" style="margin:12px 0 0;"></p>
+      </div>
+    </div>
 
-  <div style="margin-top:32px; border-top:1px solid #333; padding-top:16px;">
-    <p class="muted">Live proof (origin → reactive → callback)</p>
-    <ul style="font-size:13px; padding-left:18px;">
-      <li><a href="https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5" target="_blank">Origin Transfer</a></li>
-      <li><a href="https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb" target="_blank">Reactive execution (Lasna)</a></li>
-      <li><a href="https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707" target="_blank">Callback</a></li>
-    </ul>
-    <p class="muted" style="margin-top:12px;">Contracts: Cleaner 0x268B8DD4…086Aee · Reactive 0x41aFefbF…cf56B5 · Guard 0x9F220C9d…794e50</p>
+    <div class="proof">
+      <p class="eyebrow">Live proof</p>
+      <ul style="padding-left:18px;">
+        <li><a href="https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5" target="_blank">Origin Transfer</a> <span class="muted">Base Sepolia</span></li>
+        <li><a href="https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb" target="_blank">Reactive execution</a> <span class="muted">Lasna</span></li>
+        <li><a href="https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707" target="_blank">Callback delivered</a> <span class="muted">Base Sepolia</span></li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      PyreReactive 0x41aFefbF…cf56B5 · PyreCleaner 0x268B8DD4…086Aee · PyreGuard 0x9F220C9d…794e50<br>
+      Branch: reactive-omni-buildathon · <a href="https://github.com/Daveboycyber/pyre/tree/reactive-omni-buildathon">GitHub</a>
+    </div>
   </div>
 
   <script>
@@ -79,7 +153,7 @@
         const tx = await contract.setPolicy(true, true, true);
         document.getElementById("msg").textContent = "Waiting for confirmation…";
         await tx.wait();
-        document.getElementById("msg").textContent = "Policy enabled. Next: delegate to PyreGuard via EIP-7702 for full autonomous cleaning.";
+        document.getElementById("msg").textContent = "Policy enabled. Delegate to PyreGuard via EIP-7702 for full autonomous cleaning.";
         await refresh();
         btn.disabled = false;
         btn.textContent = "Enable autonomous cleaner";
@@ -93,7 +167,7 @@
     async function refresh() {
       const addr = await signer.getAddress();
       const net = await provider.getNetwork();
-      document.getElementById("addr").textContent = addr;
+      document.getElementById("addr").textContent = addr.slice(0, 6) + "…" + addr.slice(-4);
       document.getElementById("chain").textContent = net.chainId === 84532n ? "Base Sepolia" : "Wrong chain (" + net.chainId + ")";
       document.getElementById("status").style.display = "none";
       document.getElementById("actions").style.display = "block";
@@ -103,10 +177,12 @@
           const p = await contract.policyOf(addr);
           const d = await contract.isDelegated(addr);
           document.getElementById("policy").textContent = p[0] ? "yes" : "no";
+          document.getElementById("policy").className = p[0] ? "status-yes" : "";
           document.getElementById("delegated").textContent = d ? "yes" : "no";
+          document.getElementById("delegated").className = d ? "status-yes" : "";
           document.getElementById("enable").disabled = p[0];
         } catch (e) {
-          document.getElementById("msg").textContent = "Could not read status: " + (e.message || "");
+          document.getElementById("msg").textContent = "Could not read status.";
         }
       }
     }
