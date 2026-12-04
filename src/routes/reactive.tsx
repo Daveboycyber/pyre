@@ -11,6 +11,24 @@ export const Route = createFileRoute("/reactive")({
   component: ReactiveDemo,
 });
 
+const PROOF = [
+  {
+    label: "Origin Transfer",
+    hash: "0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5",
+    url: "https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5",
+  },
+  {
+    label: "Reactive execution (Lasna)",
+    hash: "0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb",
+    url: "https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb",
+  },
+  {
+    label: "Callback",
+    hash: "0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707",
+    url: "https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707",
+  },
+];
+
 function ReactiveDemo() {
   const { address, isConnected, chain } = useAccount();
   const { switchChain } = useSwitchChain();
@@ -103,6 +121,22 @@ function ReactiveDemo() {
               Ready. Send a spam transfer or unlimited approval to this wallet to see the autonomous clean.
             </p>
           )}
+
+          <div className="pt-4 border-t border-neutral-800">
+            <p className="text-xs text-neutral-500 mb-2">Live proof (origin → reactive → callback)</p>
+            <ul className="text-xs space-y-1">
+              {PROOF.map((p) => (
+                <li key={p.hash}>
+                  <a href={p.url} target="_blank" rel="noreferrer" className="text-lime-400 hover:underline">
+                    {p.label}
+                  </a>
+                  <span className="text-neutral-500 ml-1 font-mono">
+                    {p.hash.slice(0, 10)}…{p.hash.slice(-6)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
     </div>
