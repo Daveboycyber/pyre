@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CleanRouteImport } from './routes/clean'
 import { Route as FeesRouteImport } from './routes/fees'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReactiveRouteImport } from './routes/reactive'
 import { Route as StatsRouteImport } from './routes/stats'
 import { Route as TermsRouteImport } from './routes/terms'
 
@@ -36,6 +37,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReactiveRoute = ReactiveRouteImport.update({
+  id: '/reactive',
+  path: '/reactive',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatsRoute = StatsRouteImport.update({
   id: '/stats',
   path: '/stats',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/clean': typeof CleanRoute
   '/fees': typeof FeesRoute
   '/privacy': typeof PrivacyRoute
+  '/reactive': typeof ReactiveRoute
   '/stats': typeof StatsRoute
   '/terms': typeof TermsRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/clean': typeof CleanRoute
   '/fees': typeof FeesRoute
   '/privacy': typeof PrivacyRoute
+  '/reactive': typeof ReactiveRoute
   '/stats': typeof StatsRoute
   '/terms': typeof TermsRoute
 }
@@ -69,15 +77,16 @@ export interface FileRoutesById {
   '/clean': typeof CleanRoute
   '/fees': typeof FeesRoute
   '/privacy': typeof PrivacyRoute
+  '/reactive': typeof ReactiveRoute
   '/stats': typeof StatsRoute
   '/terms': typeof TermsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/clean' | '/fees' | '/privacy' | '/stats' | '/terms'
+  fullPaths: '/' | '/clean' | '/fees' | '/privacy' | '/reactive' | '/stats' | '/terms'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/clean' | '/fees' | '/privacy' | '/stats' | '/terms'
-  id: '__root__' | '/' | '/clean' | '/fees' | '/privacy' | '/stats' | '/terms'
+  to: '/' | '/clean' | '/fees' | '/privacy' | '/reactive' | '/stats' | '/terms'
+  id: '__root__' | '/' | '/clean' | '/fees' | '/privacy' | '/reactive' | '/stats' | '/terms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -85,6 +94,7 @@ export interface RootRouteChildren {
   CleanRoute: typeof CleanRoute
   FeesRoute: typeof FeesRoute
   PrivacyRoute: typeof PrivacyRoute
+  ReactiveRoute: typeof ReactiveRoute
   StatsRoute: typeof StatsRoute
   TermsRoute: typeof TermsRoute
 }
@@ -119,6 +129,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reactive': {
+      id: '/reactive'
+      path: '/reactive'
+      fullPath: '/reactive'
+      preLoaderRoute: typeof ReactiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stats': {
       id: '/stats'
       path: '/stats'
@@ -141,6 +158,7 @@ const rootRouteChildren: RootRouteChildren = {
   CleanRoute: CleanRoute,
   FeesRoute: FeesRoute,
   PrivacyRoute: PrivacyRoute,
+  ReactiveRoute: ReactiveRoute,
   StatsRoute: StatsRoute,
   TermsRoute: TermsRoute,
 }
