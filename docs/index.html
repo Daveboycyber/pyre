@@ -77,6 +77,14 @@
       font-size: 12px;
       color: var(--muted);
     }
+    .note {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(204, 255, 0, 0.08);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -100,6 +108,7 @@
           <button id="enable">Enable autonomous cleaner</button>
         </div>
         <p id="msg" class="muted" style="margin:12px 0 0;"></p>
+        <div id="note" class="note" style="display:none;"></div>
       </div>
     </div>
 
@@ -153,10 +162,8 @@
         const tx = await contract.setPolicy(true, true, true);
         document.getElementById("msg").textContent = "Waiting for confirmation…";
         await tx.wait();
-        document.getElementById("msg").textContent = "Policy enabled. Delegate to PyreGuard via EIP-7702 for full autonomous cleaning.";
+        document.getElementById("msg").textContent = "Policy enabled.";
         await refresh();
-        btn.disabled = false;
-        btn.textContent = "Enable autonomous cleaner";
       } catch (e) {
         document.getElementById("msg").textContent = e.message || "Failed";
         document.getElementById("enable").disabled = false;
@@ -176,11 +183,26 @@
         try {
           const p = await contract.policyOf(addr);
           const d = await contract.isDelegated(addr);
-          document.getElementById("policy").textContent = p[0] ? "yes" : "no";
-          document.getElementById("policy").className = p[0] ? "status-yes" : "";
+          const enabled = p[0];
+          document.getElementById("policy").textContent = enabled ? "yes" : "no";
+          document.getElementById("policy").className = enabled ? "status-yes" : "";
           document.getElementById("delegated").textContent = d ? "yes" : "no";
           document.getElementById("delegated").className = d ? "status-yes" : "";
-          document.getElementById("enable").disabled = p[0];
+
+          const btn = document.getElementById("enable");
+          const note = document.getElementById("note");
+          if (enabled) {
+            btn.disabled = true;
+            btn.textContent = "Already enabled";
+            note.style.display = "block";
+            note.innerHTML = d
+              ? "Ready. Send a spam transfer or unlimited approval to this wallet to see autonomous cleaning."
+              : "Policy is on. Delegate this wallet to PyreGuard (EIP-7702) for full burn/revoke. Use <code>cast send ... --auth</code> or a 7702-capable wallet.";
+          } else {
+            btn.disabled = false;
+            btn.textContent = "Enable autonomous cleaner";
+            note.style.display = "none";
+          }
         } catch (e) {
           document.getElementById("msg").textContent = "Could not read status.";
         }
