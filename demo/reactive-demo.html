@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pyre Reactive Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+  <style>
+    body { background: #000; color: #fff; font-family: system-ui, sans-serif; padding: 24px; max-width: 640px; margin: 0 auto; }
+    button { background: #a3e635; color: #000; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    a { color: #a3e635; }
+    .mono { font-family: monospace; font-size: 13px; }
+    .muted { color: #888; font-size: 13px; }
+    .warn { color: #fbbf24; }
+    .ok { color: #a3e635; }
+  </style>
+</head>
+<body>
+  <h1>Pyre Reactive</h1>
+  <p class="muted">Autonomous spam / approval cleaner — Base Sepolia demo</p>
+
+  <div id="status">
+    <p class="warn">Not connected</p>
+    <button id="connect">Connect Wallet</button>
+  </div>
+
+  <div id="actions" style="display:none; margin-top:20px;">
+    <p>Wallet: <span id="addr" class="mono"></span></p>
+    <p>Chain: <span id="chain"></span></p>
+    <p>Policy enabled: <span id="policy">—</span></p>
+    <p>Delegated: <span id="delegated">—</span></p>
+    <button id="enable">Enable autonomous cleaner</button>
+    <p id="msg" class="muted" style="margin-top:12px;"></p>
+  </div>
+
+  <div style="margin-top:32px; border-top:1px solid #333; padding-top:16px;">
+    <p class="muted">Live proof (origin → reactive → callback)</p>
+    <ul style="font-size:13px; padding-left:18px;">
+      <li><a href="https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5" target="_blank">Origin Transfer</a></li>
+      <li><a href="https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb" target="_blank">Reactive execution (Lasna)</a></li>
+      <li><a href="https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707" target="_blank">Callback</a></li>
+    </ul>
+  </div>
+
+  <script>
+    const CLEANER = "0x268B8DD4c541419010Bd45A36Fb576738f086Aee";
+    const ABI = [
+      "function policyOf(address) view returns (bool,bool,bool)",
+      "function isDelegated(address) view returns (bool)",
+      "function setPolicy(bool,bool,bool)"
+    ];
+    let provider, signer, contract;
+
+    document.getElementById("connect").onclick = async () => {
+      if (!window.ethereum) return alert("No wallet found. Install MetaMask.");
+      provider = new ethers.BrowserProvider(window.ethereum);
+      await provider.send("eth_requestAccounts", []);
+      signer = await provider.getSigner();
+      contract = new ethers.Contract(CLEANER, ABI, signer);
+      await refresh();
+    };
+
+    document.getElementById("enable").onclick = async () => {
+      const chainId = (await provider.getNetwork()).chainId;
+      if (chainId !== 84532n) {
+        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x14a34" }] });
+        return;
+      }
+      const btn = document.getElementById("enable");
+      btn.disabled = true;
+      btn.textContent = "Confirm in wallet…";
+      try {
+        const tx = await contract.setPolicy(true, true, true);
+        document.getElementById("msg").textContent = "Waiting for confirmation…";
+        await tx.wait();
+        document.getElementById("msg").textContent = "Policy enabled. Next: delegate to PyreGuard via EIP-7702.";
+        await refresh();
+      } catch (e) {
+        document.getElementById("msg").textContent = e.message || "Failed";
+      }
+      btn.disabled = false;
+      btn.textContent = "Enable autonomous cleaner";
+    };
+
+    async function refresh() {
+      const addr = await signer.getAddress();
+      const net = await provider.getNetwork();
+      document.getElementById("addr").textContent = addr;
+      document.getElementById("chain").textContent = net.chainId === 84532n ? "Base Sepolia" : "Wrong chain (" + net.chainId + ")";
+      document.getElementById("status").style.display = "none";
+      document.getElementById("actions").style.display = "block";
+
+      if (net.chainId === 84532n) {
+        const p = await contract.policyOf(addr);
+        const d = await contract.isDelegated(addr);
+        document.getElementById("policy").textContent = p[0] ? "yes" : "no";
+        document.getElementById("delegated").textContent = d ? "yes" : "no";
+        document.getElementById("enable").disabled = p[0];
+      }
+    }
+  </script>
+</body>
+</html>
