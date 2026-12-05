@@ -115,6 +115,16 @@
     h2 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 34px; line-height: 1.1; margin: 8px 0 8px; }
     .lede { color: var(--muted); font-size: 17px; max-width: 34rem; margin: 0 0 24px; }
     .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .facts { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hairline); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--hairline); max-width: 36rem; }
+    .facts li { background: #202020; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+    .facts .fi { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; display: grid; place-items: center; background: rgb(204 255 0 / 0.1); color: var(--primary); }
+    .facts .fi svg { width: 15px; height: 15px; }
+    .facts b { display: block; font-size: 13px; font-weight: 600; }
+    .facts span { font-size: 12px; color: var(--muted); line-height: 1.35; display: block; }
+    .built { margin: 16px 0 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .bmark { display: inline-flex; align-items: center; gap: 5px; color: var(--fg); }
+    .bmark svg { width: 12px; height: 12px; }
+    .bmark.lasna svg { color: var(--primary); width: 13px; height: 13px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hairline); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--hairline); }
     .stat { background: var(--surface); padding: 18px; }
     .stat b { display: block; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 30px; color: var(--primary); line-height: 1.1; }
@@ -122,14 +132,14 @@
 
 
     /* hero autopilot card */
-    .auto { position: relative; }
+    .auto { position: relative; max-width: 430px; width: 100%; justify-self: end; }
     .auto-glow { position: absolute; inset: -40px; background: radial-gradient(closest-side, rgb(204 255 0 / 0.10), transparent); filter: blur(10px); pointer-events: none; }
     .auto-card { position: relative; background: #1f1f1f; border-radius: 22px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 60px -30px rgb(0 0 0 / 0.8); overflow: hidden; }
-    .auto-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 10px; }
+    .auto-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 6px; }
     .auto-title { font-weight: 600; font-size: 17px; }
-    .auto-stats { display: grid; grid-template-columns: auto auto 1fr; gap: 22px; padding: 6px 20px 16px; align-items: end; border-bottom: 1px solid var(--hairline); }
+    .auto-stats { display: grid; grid-template-columns: auto auto 1fr; gap: 18px; padding: 4px 18px 12px; align-items: end; border-bottom: 1px solid var(--hairline); }
     .auto-k { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-    .auto-stats b { font-size: 22px; font-weight: 600; }
+    .auto-stats b { font-size: 20px; font-weight: 600; }
     .auto-stats b.lime { color: var(--primary); }
     .wire { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
     .wire { gap: 4px; }
@@ -143,8 +153,8 @@
     .pulse { position: absolute; top: 0; left: -30%; width: 30%; height: 100%; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: 0; }
     .pulse.go { animation: travel 0.9s var(--ease) forwards; }
     @keyframes travel { 0% { left: -30%; opacity: 1; } 100% { left: 100%; opacity: 1; } }
-    .auto-rows { list-style: none; margin: 0; padding: 0; height: 252px; overflow: hidden; }
-    .auto-policy { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--hairline); }
+    .auto-rows { list-style: none; margin: 0; padding: 0; height: 176px; overflow: hidden; }
+    .auto-policy { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 18px; border-bottom: 1px solid var(--hairline); }
     .chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; color: var(--muted); box-shadow: 0 0 0 1px var(--hairline); display: inline-flex; align-items: center; gap: 6px; }
     .chip.on { color: var(--primary); box-shadow: 0 0 0 1px rgb(204 255 0 / 0.25); }
     .chip.keep { color: #7fb2ff; box-shadow: 0 0 0 1px rgb(127 178 255 / 0.25); }
@@ -153,10 +163,10 @@
     @keyframes blink { 50% { opacity: 0.25; } }
     .arow.out { animation: rowOut 0.4s var(--ease) forwards; }
     @keyframes rowOut { to { opacity: 0; transform: translateY(6px); } }
-    .trace { border-top: 1px solid var(--hairline); background: #191919; padding: 10px 20px 14px; }
+    .trace { border-top: 1px solid var(--hairline); background: #191919; padding: 8px 18px 10px; }
     .trace-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
     .trace-head .mono { text-transform: none; letter-spacing: 0; }
-    .trace ol { list-style: none; margin: 0; padding: 0; height: 88px; font-family: var(--mono); font-size: 11.5px; line-height: 22px; }
+    .trace ol { list-style: none; margin: 0; padding: 0; height: 80px; font-family: var(--mono); font-size: 11px; line-height: 20px; }
     .trace li { display: flex; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: rowIn 0.3s var(--ease) both; }
     .trace .who { width: 42px; flex-shrink: 0; }
     .trace .who.base { color: #6b9bff; }
@@ -164,7 +174,7 @@
     .trace .who.guard { color: #ffb38a; }
     .trace .what { color: #cfcfca; overflow: hidden; text-overflow: ellipsis; }
     .trace .ok { color: var(--primary); }
-    .arow { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 11px 20px; border-bottom: 1px solid var(--hairline); font-size: 14px; animation: rowIn 0.45s var(--ease) both; transition: opacity 0.4s; }
+    .arow { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 18px; border-bottom: 1px solid var(--hairline); font-size: 14px; animation: rowIn 0.45s var(--ease) both; transition: opacity 0.4s; }
     .arow:last-child { border-bottom: none; }
     .arow.settled { opacity: 0.55; }
     @keyframes rowIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
@@ -173,7 +183,8 @@
     .tok.spam { border: 1px dashed rgb(255 107 74 / 0.5); background: rgb(255 107 74 / 0.1); color: var(--danger); }
     .tok.weth { background: #2a2f4a; color: #a5b4fc; }
     .tok.usdg { background: #0f3d2e; color: #5eead4; }
-    .tok.usdc { background: #12305a; color: #7fb2ff; }
+    .tok.usdc { background: transparent; }
+    .tok svg.coin { width: 30px; height: 30px; }
     .tok .chain { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 4px; box-shadow: 0 0 0 2px #1f1f1f; overflow: hidden; display: block; }
     .tok .chain svg { width: 13px; height: 13px; display: block; }
     .arow .sym { font-weight: 600; margin-right: 6px; }
@@ -275,6 +286,8 @@
     footer { margin-top: 40px; padding: 28px 0 48px; border-top: 1px solid var(--hairline); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
     @media (max-width: 860px) {
+      .auto { justify-self: stretch; max-width: none; }
+      .facts { grid-template-columns: 1fr; }
       .hero, .grid-2 { grid-template-columns: 1fr; }
       .auto-stats { grid-template-columns: 1fr 1fr; }
       .auto-wire { grid-column: 1 / -1; }
@@ -353,6 +366,12 @@
           <a class="btn" href="#setup">Protect a wallet</a>
           <a class="btn ghost" href="#proof">See the on-chain proof</a>
         </div>
+        <ul class="facts">
+          <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><div><b>No keeper</b><span>Reactive runs the loop</span></div></li>
+          <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span><div><b>One opt-in</b><span>Then zero signatures</span></div></li>
+          <li><span class="fi"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 5c5 7.4 9 11 9 16.4A9 9 0 1 1 7 21.4C7 16 11 12.4 16 5z"/></svg></span><div><b>Burn or revoke</b><span>Tokens only go to 0x…dEaD</span></div></li>
+        </ul>
+        <p class="built">Live on <span class="bmark"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg>Base Sepolia</span> and <span class="bmark lasna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg>Reactive Lasna</span></p>
       </div>
       <div class="auto" id="auto" aria-label="Animated example of autonomous cleaning">
         <div class="auto-glow"></div>
@@ -992,6 +1011,7 @@
         weth: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5 3.8 8.3 8 10.7l4.2-2.4L8 1.5Z" opacity=".9"/><path d="M8 11.6 3.8 9.2 8 14.5l4.2-5.3L8 11.6Z" opacity=".6"/></svg>',
         usd: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 5.2c-.5-.7-1.4-1.1-2.5-1.1-1.5 0-2.5.8-2.5 1.9 0 2.6 5.2 1.4 5.2 4 0 1.1-1.1 1.9-2.7 1.9-1.1 0-2.1-.4-2.6-1.2M8 2.6v1.5m0 7.8v1.5"/></svg>',
         spam: "?",
+        usdc: '<svg class="coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#2775CA"/><path d="M11.6 8.1a9 9 0 0 0 0 15.8M20.4 8.1a9 9 0 0 1 0 15.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M18.8 12.7c-.5-.9-1.5-1.4-2.8-1.4-1.7 0-2.8.9-2.8 2.1 0 2.9 5.8 1.6 5.8 4.5 0 1.2-1.2 2.1-3 2.1-1.3 0-2.4-.5-2.9-1.4M16 9.6v1.7m0 9.5v1.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
       };
       const BASE_MARK = '<span class="chain"><svg viewBox="0 0 16 16"><rect width="16" height="16" fill="#0052FF"/></svg></span>';
       const FLAME = '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 5c5 7.4 9 11 9 16.4A9 9 0 1 1 7 21.4C7 16 11 12.4 16 5z"/></svg>';
@@ -1006,7 +1026,7 @@
         { sym: "USDG", why: "Unlimited approval", meta: "spender 0x7a2f…91c3", mark: "usdg", kind: "approve", end: "Revoked", spender: "0x7a2f…91c3", rule: "unlimited, spender not trusted" },
         { sym: "VISIT", why: "Fake claim link token", meta: "Transfer in · 888", mark: "spam", kind: "in", end: "Burned", from: "0x6666…beef", amt: "888 VISIT", rule: "token not trusted" },
       ];
-      const MAX_ROWS = 4;
+      const MAX_ROWS = 3;
       let count = 0;
       const trace = document.getElementById("trace");
       const traceTx = document.getElementById("traceTx");
@@ -1047,8 +1067,8 @@
         extra.forEach((r) => { r.classList.add("out"); setTimeout(() => r.remove(), 400); });
       }
       // Start full: the last few events already handled.
-      [EVENTS[3], EVENTS[2], EVENTS[1], EVENTS[0]].forEach((ev) => { const li = makeRow(ev); li.style.animation = "none"; rows.append(li); settle(li, ev, false); });
-      count = 3; countEl.textContent = count;
+      [EVENTS[3], EVENTS[2], EVENTS[1]].forEach((ev) => { const li = makeRow(ev); li.style.animation = "none"; rows.append(li); settle(li, ev, false); });
+      count = 2; countEl.textContent = count;
       line("base", "Transfer(0x0dd1…c0de → wallet, 1 REWARD)");
       line("lasna", "react() → requestCallback(PyreCleaner)");
       line("base", "onCleanRequest · on the spam list");
