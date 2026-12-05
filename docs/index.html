@@ -3,211 +3,856 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pyre Reactive — Set It and Forget It</title>
+  <title>Pyre Reactive · Set it and forget it</title>
+  <meta name="description" content="Pyre Reactive: autonomous spam-token burn and approval revocation on Base Sepolia, driven by a Reactive Network contract on Lasna.">
+  <meta name="theme-color" content="#1c1c1c">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js" integrity="sha384-JjzOKxQsr+Jhx75Ot1XldVFnWF2UCtB4Ig2JuEcuBt4VAdUG6alucV+sHrYjPn5C" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #1c1c1c;
       --fg: #f4f4f0;
       --muted: #a3a3a3;
       --primary: #ccff00;
-      --surface: #2a2a2a;
-      --border: rgba(204, 255, 0, 0.16);
+      --surface: #262626;
+      --surface-2: #2f2f2f;
+      --danger: #ff6b4a;
+      --border: rgb(204 255 0 / 0.14);
+      --border-strong: rgb(204 255 0 / 0.32);
+      --hairline: rgb(255 255 255 / 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; }
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(60rem 30rem at 85% -10%, rgb(204 255 0 / 0.07), transparent 60%),
+        var(--bg);
       color: var(--fg);
       font-family: "IBM Plex Sans", system-ui, sans-serif;
-      line-height: 1.5;
+      line-height: 1.55;
       min-height: 100vh;
     }
-    .wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 80px; }
-    .eyebrow {
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--primary);
-      font-weight: 500;
-    }
-    h1 {
-      font-family: "Instrument Serif", serif;
-      font-size: 48px;
-      font-weight: 400;
-      line-height: 1.1;
-      margin: 8px 0 12px;
-    }
-    .sub { color: var(--muted); margin: 0 0 32px; font-size: 16px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    button {
-      background: var(--primary);
-      color: #1c1c1c;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
     a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; word-break: break-all; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
-    .row span:first-child { color: var(--muted); }
-    .status-yes { color: var(--primary); }
-    .proof { margin-top: 32px; }
-    .proof li { margin: 6px 0; font-size: 14px; }
-    .footer {
-      margin-top: 48px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
+    code, .mono { font-family: var(--mono); font-size: 0.86em; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* header */
+    header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: rgb(28 28 28 / 0.8); border-bottom: 1px solid var(--hairline); }
+    .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 600; font-size: 18px; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 28px; height: 28px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); box-shadow: 0 0 0 1px var(--hairline); white-space: nowrap; }
+    .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+    .pill.ok .dot { background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+    .pill.warn { color: #ffd166; }
+    .pill.warn .dot { background: #ffd166; }
+    .bar-right { display: flex; align-items: center; gap: 8px; }
+
+    /* buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--primary); color: #1c1c1c; border: none;
+      padding: 10px 18px; border-radius: 999px; font: 600 14px/1 inherit; font-family: inherit;
+      cursor: pointer; transition: transform 0.2s var(--ease), opacity 0.2s, box-shadow 0.2s;
     }
-    .note {
-      margin-top: 12px;
-      padding: 12px;
-      background: rgba(204, 255, 0, 0.08);
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--muted);
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.ghost { background: transparent; color: var(--fg); box-shadow: 0 0 0 1px var(--border); }
+    .btn.ghost:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--border-strong); }
+    .btn.small { padding: 7px 12px; font-size: 13px; }
+    .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* hero */
+    .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+    .eyebrow { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary); font-weight: 500; margin: 0; }
+    h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(44px, 6vw, 68px); line-height: 1.04; letter-spacing: -0.01em; margin: 14px 0 16px; }
+    h1 em { color: var(--primary); }
+    h2 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 34px; line-height: 1.1; margin: 8px 0 8px; }
+    .lede { color: var(--muted); font-size: 17px; max-width: 34rem; margin: 0 0 24px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hairline); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--hairline); }
+    .stat { background: var(--surface); padding: 18px; }
+    .stat b { display: block; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 30px; color: var(--primary); line-height: 1.1; }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+
+    /* hero autopilot card */
+    .auto { position: relative; }
+    .auto-glow { position: absolute; inset: -40px; background: radial-gradient(closest-side, rgb(204 255 0 / 0.10), transparent); filter: blur(10px); pointer-events: none; }
+    .auto-card { position: relative; background: #1f1f1f; border-radius: 22px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 60px -30px rgb(0 0 0 / 0.8); overflow: hidden; }
+    .auto-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 10px; }
+    .auto-title { font-weight: 600; font-size: 17px; }
+    .auto-stats { display: grid; grid-template-columns: auto auto 1fr; gap: 22px; padding: 6px 20px 16px; align-items: end; border-bottom: 1px solid var(--hairline); }
+    .auto-k { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .auto-stats b { font-size: 22px; font-weight: 600; }
+    .auto-stats b.lime { color: var(--primary); }
+    .wire { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .wire i { font-style: normal; }
+    .track { position: relative; flex: 1; height: 2px; background: rgb(255 255 255 / 0.08); border-radius: 2px; overflow: hidden; min-width: 24px; }
+    .pulse { position: absolute; top: 0; left: -30%; width: 30%; height: 100%; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: 0; }
+    .pulse.go { animation: travel 0.9s var(--ease) forwards; }
+    @keyframes travel { 0% { left: -30%; opacity: 1; } 100% { left: 100%; opacity: 1; } }
+    .auto-rows { list-style: none; margin: 0; padding: 0; min-height: 316px; }
+    .arow { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 11px 20px; border-bottom: 1px solid var(--hairline); font-size: 14px; animation: rowIn 0.45s var(--ease) both; transition: opacity 0.4s; }
+    .arow:last-child { border-bottom: none; }
+    .arow.settled { opacity: 0.55; }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .tok { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+    .arow .sym { font-weight: 600; margin-right: 6px; }
+    .arow .why { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .arow .meta { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; font-family: var(--mono); }
+    .st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; white-space: nowrap; transition: background-color 0.3s, color 0.3s; }
+    .st.detect { background: rgb(255 209 102 / 0.12); color: #ffd166; }
+    .st.react { background: rgb(255 255 255 / 0.06); color: var(--fg); }
+    .st.done { background: rgb(204 255 0 / 0.14); color: var(--primary); }
+    .st.lock { background: transparent; color: var(--muted); box-shadow: 0 0 0 1px var(--hairline); font-weight: 500; }
+    .st .spin { width: 10px; height: 10px; border-width: 1.5px; }
+    .st svg { width: 12px; height: 12px; }
+
+    /* sections */
+    section { padding: 36px 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: var(--surface); border-radius: 16px; padding: 22px; box-shadow: 0 0 0 1px var(--border); }
+    .card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+
+    /* how it works strip (matches the app's #how section) */
+    .how { border-top: 1px solid rgb(204 255 0 / 0.16); border-bottom: 1px solid rgb(204 255 0 / 0.16); margin: 24px 0 12px; scroll-margin-top: 80px; }
+    .how-grid { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgb(204 255 0 / 0.16); }
+    .how-cell { background: var(--bg); padding: 32px 24px; transition: background-color 0.3s; }
+    .how-cell:hover { background: rgb(63 63 63 / 0.4); }
+    .how-num { font-family: "Instrument Serif", serif; font-style: italic; font-size: 30px; line-height: 1; color: var(--primary); margin: 0; transition: transform 0.3s var(--ease); }
+    .how-cell:hover .how-num { transform: translateY(-2px); }
+    .how-cell h3 { margin: 14px 0 0; font-size: 18px; font-weight: 500; }
+    .how-cell p.body { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+    .how-head { padding-top: 8px; }
+    .proof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+
+    /* faq (matches the app's FAQ section) */
+    .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; border-top: 1px solid rgb(204 255 0 / 0.16); padding-top: 64px; margin-top: 24px; }
+    .faq-side { position: sticky; top: 96px; align-self: start; }
+    .help { margin-top: 28px; max-width: 24rem; border-radius: 16px; background: rgb(38 38 38 / 0.6); padding: 18px 20px; box-shadow: 0 0 0 1px var(--border); }
+    .help p { margin: 0; font-size: 14px; font-weight: 500; }
+    .help ul { list-style: none; margin: 10px 0 0; padding: 0; }
+    .help li + li { border-top: 1px solid rgb(204 255 0 / 0.16); }
+    .help a { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 14px; color: var(--muted); }
+    .help a:hover { color: var(--fg); text-decoration: none; }
+    .help a .ic { color: var(--primary); width: 16px; height: 16px; flex-shrink: 0; }
+    .help a span { flex: 1; }
+    .help a .arr { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted); transition: transform 0.3s var(--ease), color 0.2s; }
+    .help a:hover .arr { transform: translate(2px, -2px); color: var(--fg); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-list details { border-radius: 16px; background: rgb(63 63 63 / 0.25); box-shadow: 0 0 0 1px var(--border); transition: background-color 0.3s, box-shadow 0.3s; }
+    .faq-list details:hover { background: rgb(63 63 63 / 0.45); }
+    .faq-list details[open] { background: var(--surface); box-shadow: 0 0 0 1px var(--border-strong), 0 16px 40px -24px rgb(204 255 0 / 0.35); }
+    .faq-list summary { list-style: none; display: flex; align-items: center; gap: 16px; padding: 18px 24px; cursor: pointer; border-radius: 16px; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .faq-n { width: 24px; flex-shrink: 0; font-family: "Instrument Serif", serif; font-style: italic; font-size: 18px; color: var(--primary); }
+    .faq-q { flex: 1; font-size: 16px; font-weight: 500; }
+    .faq-plus { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: rgb(28 28 28 / 0.6); color: var(--muted); box-shadow: 0 0 0 1px var(--border); font-size: 18px; line-height: 1; transition: transform 0.3s var(--ease), background-color 0.3s, color 0.3s; }
+    .faq-list details[open] .faq-plus { transform: rotate(45deg); background: var(--primary); color: #1c1c1c; }
+    .faq-a { margin: 0; padding: 0 64px 20px 64px; font-size: 14px; line-height: 1.65; color: var(--muted); }
+    .chain-tag { display: inline-block; font-size: 11px; color: var(--muted); padding: 2px 8px; border-radius: 999px; box-shadow: 0 0 0 1px var(--hairline); margin-top: 10px; }
+
+    /* setup checklist */
+    .steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+    .step { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); box-shadow: 0 0 0 1px var(--hairline); transition: box-shadow 0.25s; }
+    .step.done { box-shadow: 0 0 0 1px var(--border); }
+    .step.active { box-shadow: 0 0 0 1px var(--border-strong); }
+    .tick { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; box-shadow: 0 0 0 1px var(--hairline); color: var(--muted); }
+    .step.done .tick { background: var(--primary); color: #1c1c1c; box-shadow: none; }
+    .step-title { font-weight: 500; font-size: 14px; }
+    .step-sub { font-size: 12px; color: var(--muted); }
+    .cmd { margin-top: 10px; display: none; }
+    .cmd.show { display: block; }
+    pre { margin: 8px 0 0; padding: 12px; background: #161616; border-radius: 10px; overflow-x: auto; font-size: 12px; line-height: 1.6; box-shadow: 0 0 0 1px var(--hairline); white-space: pre-wrap; word-break: break-all; }
+
+    /* policy */
+    .kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .yes { color: var(--primary); }
+    .no { color: var(--muted); }
+
+    /* activity */
+    .feed { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+    .feed li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge.ok { background: rgb(204 255 0 / 0.14); color: var(--primary); }
+    .badge.skip { background: rgb(255 255 255 / 0.08); color: var(--muted); }
+    .badge.fail { background: rgb(255 107 74 / 0.16); color: var(--danger); }
+
+    /* table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+
+    /* toast */
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: all 0.3s var(--ease); background: var(--surface-2); color: var(--fg); padding: 12px 16px; border-radius: 12px; box-shadow: 0 0 0 1px var(--border), 0 10px 30px rgb(0 0 0 / 0.4); font-size: 14px; max-width: min(92vw, 480px); z-index: 50; }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #toast.error { box-shadow: 0 0 0 1px rgb(255 107 74 / 0.5), 0 10px 30px rgb(0 0 0 / 0.4); }
+
+    footer { margin-top: 40px; padding: 28px 0 48px; border-top: 1px solid var(--hairline); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 860px) {
+      .hero, .grid-2 { grid-template-columns: 1fr; }
+      .auto-stats { grid-template-columns: 1fr 1fr; }
+      .auto-wire { grid-column: 1 / -1; }
+      .how-grid { grid-template-columns: 1fr 1fr; }
+      .proof-grid, .faq { grid-template-columns: 1fr; }
+      .faq { gap: 32px; }
+      .faq-side { position: static; }
+      .hero { padding-top: 40px; }
+    }
+    @media (max-width: 520px) {
+      .how-grid { grid-template-columns: 1fr; }
+      .faq-a { padding: 0 20px 18px 60px; }
+      .pill.hide-sm { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <p class="eyebrow">Reactive Omni Buildathon</p>
-    <h1>Set it and forget it.</h1>
-    <p class="sub">Autonomous spam and approval cleaner on Base Sepolia. Turn it on once — Reactive Network handles the rest.</p>
-
-    <div class="card" id="status">
-      <p style="margin:0 0 12px; color:var(--muted);">Connect a wallet to opt in.</p>
-      <button id="connect">Connect Wallet</button>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="https://github.com/Daveboycyber/pyre/tree/reactive-omni-buildathon" target="_blank" rel="noopener">
+        <img src="favicon.svg" alt="">Pyre <span class="muted" style="font-weight:400;">Reactive</span>
+      </a>
+      <div class="bar-right">
+        <span id="netPill" class="pill hide-sm"><span class="dot"></span><span id="netLabel">Base Sepolia testnet</span></span>
+        <button id="connectBtn" class="btn small">Connect wallet</button>
+      </div>
     </div>
+  </header>
 
-    <div id="actions" style="display:none;">
-      <div class="card">
-        <div class="row"><span>Wallet</span> <span id="addr" class="mono"></span></div>
-        <div class="row"><span>Chain</span> <span id="chain"></span></div>
-        <div class="row"><span>Policy enabled</span> <span id="policy">—</span></div>
-        <div class="row"><span>Delegated to Guard</span> <span id="delegated">—</span></div>
-        <div style="margin-top:16px;">
-          <button id="enable">Enable autonomous cleaner</button>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Reactive Omni Buildathon · Set it and forget it</p>
+        <h1>Spam burns itself. <em>Approvals revoke themselves.</em></h1>
+        <p class="lede">Pyre cleans a wallet without a bot and without you online. A Reactive contract on Lasna watches your wallet on Base Sepolia and calls back to burn incoming spam or revoke unlimited approvals through an EIP-7702 guard.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#setup">Protect a wallet</a>
+          <a class="btn ghost" href="#proof">See the on-chain proof</a>
         </div>
-        <p id="msg" class="muted" style="margin:12px 0 0;"></p>
-        <div id="note" class="note" style="display:none;"></div>
+      </div>
+      <div class="auto" id="auto" aria-label="Animated example of autonomous cleaning">
+        <div class="auto-glow"></div>
+        <div class="auto-card">
+          <div class="auto-head">
+            <span class="auto-title">Autopilot</span>
+            <span class="pill ok"><span class="dot"></span>Base Sepolia</span>
+          </div>
+          <div class="auto-stats">
+            <div><span class="auto-k">Cleaned for you</span><b id="autoCount">0</b></div>
+            <div><span class="auto-k">Signatures needed</span><b class="lime">0</b></div>
+            <div class="auto-wire">
+              <span class="auto-k">Reactive loop</span>
+              <div class="wire"><i>Base</i><span class="track"><span class="pulse" id="pulse"></span></span><i>Lasna</i><span class="track"><span class="pulse b" id="pulse2"></span></span><i>Base</i></div>
+            </div>
+          </div>
+          <ul class="auto-rows" id="autoRows"></ul>
+        </div>
       </div>
     </div>
 
-    <div class="proof">
-      <p class="eyebrow">Live proof</p>
-      <ul style="padding-left:18px;">
-        <li><a href="https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5" target="_blank">Origin Transfer</a> <span class="muted">Base Sepolia</span></li>
-        <li><a href="https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb" target="_blank">Reactive execution</a> <span class="muted">Lasna</span></li>
-        <li><a href="https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707" target="_blank">Callback delivered</a> <span class="muted">Base Sepolia</span></li>
-      </ul>
+    <div class="how-head">
+      <p class="eyebrow">How it works</p>
+      <h2>From event to clean, with no signature</h2>
     </div>
+  </main>
 
-    <div class="footer">
-      PyreReactive 0x41aFefbF…cf56B5 · PyreCleaner 0x268B8DD4…086Aee · PyreGuard 0x9F220C9d…794e50<br>
-      Branch: reactive-omni-buildathon · <a href="https://github.com/Daveboycyber/pyre/tree/reactive-omni-buildathon">GitHub</a>
+  <section id="how" class="how" style="padding:0;">
+    <div class="how-grid">
+      <div class="how-cell">
+        <p class="how-num">01</p>
+        <h3>Something lands</h3>
+        <p class="body">A token arrives in your wallet, or the wallet grants an unlimited approval. On Base Sepolia.</p>
+      </div>
+      <div class="how-cell">
+        <p class="how-num">02</p>
+        <h3>Lasna reacts</h3>
+        <p class="body">PyreReactive is subscribed only to your wallet's incoming transfers and approvals, and requests a callback.</p>
+      </div>
+      <div class="how-cell">
+        <p class="how-num">03</p>
+        <h3>Your policy decides</h3>
+        <p class="body">PyreCleaner checks your opt-in, the EIP-7702 delegation, and your trusted and spam lists.</p>
+      </div>
+      <div class="how-cell">
+        <p class="how-num">04</p>
+        <h3>The guard cleans</h3>
+        <p class="body">PyreGuard runs in your wallet. It can only set an allowance to zero or send to 0x…dEaD.</p>
+      </div>
     </div>
+  </section>
+
+  <div class="wrap">
+    <section id="setup">
+      <div class="grid-2">
+        <div class="card">
+          <p class="eyebrow">Setup</p>
+          <h2>Protect a wallet</h2>
+          <p class="muted small" style="margin:0;">Status is read live from Base Sepolia.</p>
+          <ol class="steps">
+            <li class="step" id="s-connect">
+              <span class="tick">1</span>
+              <div><div class="step-title">Connect a wallet</div><div class="step-sub" id="s-connect-sub">Any injected wallet</div></div>
+              <button class="btn small" data-action="connect">Connect</button>
+            </li>
+            <li class="step" id="s-chain">
+              <span class="tick">2</span>
+              <div><div class="step-title">Use Base Sepolia</div><div class="step-sub" id="s-chain-sub">Chain id 84532. Added to your wallet automatically if missing.</div></div>
+              <button class="btn small" data-action="switch">Switch</button>
+            </li>
+            <li class="step" id="s-policy">
+              <span class="tick">3</span>
+              <div><div class="step-title">Opt in to autonomous cleaning</div><div class="step-sub">Calls <code>setPolicy(true, true, true)</code> on PyreCleaner</div></div>
+              <button class="btn small" data-action="enable">Enable</button>
+            </li>
+            <li class="step" id="s-delegate">
+              <span class="tick">4</span>
+              <div>
+                <div class="step-title">Delegate to PyreGuard (EIP-7702)</div>
+                <div class="step-sub">Browser wallets can't sign this yet, so use Foundry's <code>cast</code>.</div>
+                <div class="cmd" id="delegateCmd">
+                  <pre id="delegatePre"></pre>
+                  <button class="btn ghost small" style="margin-top:8px;" data-action="copy">Copy command</button>
+                </div>
+              </div>
+              <button class="btn ghost small" data-action="howto">How</button>
+            </li>
+            <li class="step" id="s-watch">
+              <span class="tick">5</span>
+              <div><div class="step-title">Watched by PyreReactive</div><div class="step-sub">The Lasna contract owner adds the wallet with <code>watch(wallet)</code>. In this demo only the operator wallet <code class="mono">0x35d8…f444</code> is watched.</div></div>
+              <span id="s-watch-tag" class="pill">Owner-managed</span>
+            </li>
+          </ol>
+        </div>
+
+        <div style="display:grid; gap:16px; align-content:start;">
+          <div class="card">
+            <p class="eyebrow">Your policy</p>
+            <div style="margin-top:10px;">
+              <div class="kv"><span>Wallet</span><span id="p-wallet" class="mono no">Not connected</span></div>
+              <div class="kv"><span>Opted in</span><span id="p-enabled" class="no">—</span></div>
+              <div class="kv"><span>Burn untrusted incoming tokens</span><span id="p-burn" class="no">—</span></div>
+              <div class="kv"><span>Revoke unlimited approvals</span><span id="p-revoke" class="no">—</span></div>
+              <div class="kv"><span>Delegated to PyreGuard</span><span id="p-delegated" class="no">—</span></div>
+            </div>
+            <p class="muted small" style="margin:12px 0 0;">The demo policy burns every incoming token you haven't marked trusted. That is fine on a testnet wallet and too aggressive for a real one, where spam lists and trusted tokens are the better fit.</p>
+            <div style="margin-top:12px;"><button class="btn ghost small" data-action="disable" id="disableBtn" disabled>Turn off cleaning</button></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <p class="eyebrow">Recent cleans</p>
+              <button class="btn ghost small" data-action="activity">Refresh</button>
+            </div>
+            <p class="muted small" id="feedNote" style="margin:8px 0 0;">Connect to see PyreCleaner events for your wallet from the last ~24 hours.</p>
+            <ul class="feed" id="feed"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="proof">
+      <p class="eyebrow">Live proof</p>
+      <h2>One full loop, on-chain</h2>
+      <div class="proof-grid">
+        <div class="card">
+          <h3>Origin transfer</h3>
+          <p class="muted small">1 test token sent to the protected wallet.</p>
+          <a class="mono small" href="https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5" target="_blank" rel="noopener">0x3be2fd71…428a15f5 ↗</a><br>
+          <span class="chain-tag">Base Sepolia</span>
+        </div>
+        <div class="card">
+          <h3>Reactive execution</h3>
+          <p class="muted small"><code>react()</code> emitted CleanRequested and requested the callback.</p>
+          <a class="mono small" href="https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb" target="_blank" rel="noopener">0xb1f4a4d4…ade96acb ↗</a><br>
+          <span class="chain-tag">Lasna</span>
+        </div>
+        <div class="card">
+          <h3>Callback delivered</h3>
+          <p class="muted small">The callback proxy called <code>onCleanRequest</code> on PyreCleaner.</p>
+          <a class="mono small" href="https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707" target="_blank" rel="noopener">0x554138b4…b3ef1707 ↗</a><br>
+          <span class="chain-tag">Base Sepolia</span>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:14px;">That first callback emitted <code>CleanSkipped(NotDelegated)</code>: the wallet had opted in but was not yet delegated to PyreGuard, so the cleaner correctly left it alone. After delegation, the next incoming token was burned with no signature:</p>
+      <div class="proof-grid" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="card">
+          <h3>Reactive execution</h3>
+          <p class="muted small">Second incoming transfer seen on Lasna, 4 Dec 2026 17:58 UTC.</p>
+          <a class="mono small" href="https://lasna.reactscan.net/tx/0x75d644137dd0e74665e9f125fc04da25aae9889c5c96c2252b45d24aaf1a2811" target="_blank" rel="noopener">0x75d64413…af1a2811 ↗</a><br>
+          <span class="chain-tag">Lasna</span>
+        </div>
+        <div class="card" style="box-shadow: 0 0 0 1px var(--border-strong);">
+          <h3>Burned autonomously <span class="badge ok" style="margin-left:6px;">CleanExecuted · success</span></h3>
+          <p class="muted small">PyreGuard sent 1 test token from the wallet to <code>0x…dEaD</code>.</p>
+          <a class="mono small" href="https://sepolia.basescan.org/tx/0x3b5decf0ababb702797f36edb5e5b3438dd198726253a65d3ddad6029dbc6f61" target="_blank" rel="noopener">0x3b5decf0…9dbc6f61 ↗</a><br>
+          <span class="chain-tag">Base Sepolia</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow">Contracts</p>
+      <h2>Deployed and verifiable</h2>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Contract</th><th>Chain</th><th>Address</th></tr></thead>
+          <tbody>
+            <tr><td>PyreReactive</td><td>Lasna (5318007)</td><td><a class="mono" href="https://lasna.reactscan.net/address/0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5" target="_blank" rel="noopener">0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5</a></td></tr>
+            <tr><td>PyreCleaner</td><td>Base Sepolia (84532)</td><td><a class="mono" href="https://sepolia.basescan.org/address/0x268B8DD4c541419010Bd45A36Fb576738f086Aee" target="_blank" rel="noopener">0x268B8DD4c541419010Bd45A36Fb576738f086Aee</a></td></tr>
+            <tr><td>PyreGuard</td><td>Base Sepolia (84532)</td><td><a class="mono" href="https://sepolia.basescan.org/address/0x9F220C9d986f031a0c8E64cfc8D83C288d794e50" target="_blank" rel="noopener">0x9F220C9d986f031a0c8E64cfc8D83C288d794e50</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <div class="faq-side">
+        <p class="eyebrow">FAQ</p>
+        <h2>Straight answers.</h2>
+        <p class="muted small" style="max-width:24rem;">What the reactive cleaner touches, what it never touches, and who pays for it.</p>
+        <div class="help">
+          <p>Still have questions?</p>
+          <ul>
+            <li><a href="https://github.com/Daveboycyber/pyre/issues" target="_blank" rel="noopener"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg><span>Ask on GitHub</span><svg class="arr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+            <li><a href="https://github.com/Daveboycyber/pyre/blob/reactive-omni-buildathon/contracts/README.md#reactive-omni-buildathon-branch-reactive-omni-buildathon" target="_blank" rel="noopener"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Contracts README</span><svg class="arr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+            <li><a href="https://lasna.reactscan.net/address/0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5" target="_blank" rel="noopener"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>PyreReactive on Reactscan</span><svg class="arr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details name="faq" open>
+          <summary><span class="faq-n">01</span><span class="faq-q">What is the flow?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">Connect, switch to Base Sepolia, opt in, delegate the wallet to PyreGuard, and have the wallet watched on Lasna. After that every incoming untrusted token is burned and every unlimited approval is revoked, with no further signatures.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">02</span><span class="faq-q">Do I need a bot or to stay online?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">No. The Reactive Network runs PyreReactive on Lasna. It sees your wallet's events on Base Sepolia and delivers the callback itself. Nothing runs on your machine or on a Pyre server.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">03</span><span class="faq-q">Can Pyre take my tokens?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">No. PyreGuard has exactly two actions: <code>approve(spender, 0)</code> and a transfer to <code>0x…dEaD</code>. There is no function that sends tokens to Pyre, the cleaner, or anyone else. Only PyreCleaner can call it, and PyreCleaner only accepts callbacks from the Reactive callback proxy on behalf of PyreReactive.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">04</span><span class="faq-q">What gets burned or revoked?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">Approvals are revoked when the spender is on a blocked list, or when the approval is unlimited and the spender isn't trusted. Incoming tokens are burned when they are on a spam list, or, with the demo policy, whenever you haven't marked the token trusted.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">05</span><span class="faq-q">Why EIP-7702?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">A contract can't move tokens out of a normal wallet. Delegating the wallet to PyreGuard lets the wallet itself run the burn or revoke, so nothing ever holds your tokens or an approval over them. You keep signing ordinary transactions with the same key.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">06</span><span class="faq-q">Why can't I delegate from MetaMask?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">Browser wallets don't yet let a site request a 7702 delegation to an arbitrary contract. Foundry's <code>cast send --auth</code> does it in one transaction together with the opt-in. The setup panel has the exact command.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">07</span><span class="faq-q">Why isn't my wallet cleaned after I opt in?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">PyreReactive has to watch the wallet as well. Subscriptions are per wallet, so the contract never pays for every token event on the chain, and the owner adds wallets with <code>watch()</code>. In this demo only the operator wallet is watched.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">08</span><span class="faq-q">Who pays for the reactive and callback transactions?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">PyreReactive pays in REACT on Lasna and PyreCleaner pays in ETH on Base Sepolia. Both must stay funded and out of debt, or the subscriptions pause. Anyone can call <code>coverDebt()</code>.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">09</span><span class="faq-q">How do I turn it off?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">Click Turn off cleaning, which calls <code>setPolicy(false, false, false)</code>. The cleaner then skips the wallet. To remove the delegation too, sign a 7702 authorization to the zero address.</p>
+        </details>
+        <details name="faq">
+          <summary><span class="faq-n">10</span><span class="faq-q">Is this on mainnet?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+          <p class="faq-a">No. It is a testnet demo on Base Sepolia and Reactive Lasna. The production Pyre app runs on Robinhood Chain, which is not a Reactive origin chain yet.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <span>Pyre · wallet cleaner. Testnet demo, no real funds.</span>
+      <span><a href="https://github.com/Daveboycyber/pyre/tree/reactive-omni-buildathon" target="_blank" rel="noopener">Source on GitHub</a> · <a href="https://github.com/Daveboycyber/pyre/blob/reactive-omni-buildathon/contracts/README.md#reactive-omni-buildathon-branch-reactive-omni-buildathon" target="_blank" rel="noopener">Contracts README</a></span>
+    </footer>
   </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const CLEANER = "0x268B8DD4c541419010Bd45A36Fb576738f086Aee";
+    const GUARD = "0x9F220C9d986f031a0c8E64cfc8D83C288d794e50";
+    const OPERATOR = "0x35d8d13daf9be2bdb2d090169620d03a1298f444";
+    const CHAIN_ID = 84532;
+    const CHAIN_HEX = "0x14a34";
+    const RPC = "https://sepolia.base.org";
+    const BASE_SEPOLIA = {
+      chainId: CHAIN_HEX,
+      chainName: "Base Sepolia",
+      nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+      rpcUrls: [RPC],
+      blockExplorerUrls: ["https://sepolia.basescan.org"],
+    };
     const ABI = [
-      "function policyOf(address) view returns (bool,bool,bool)",
+      "function policyOf(address) view returns (bool enabled, bool burnUntrusted, bool revokeUnlimited)",
       "function isDelegated(address) view returns (bool)",
-      "function setPolicy(bool,bool,bool)"
+      "function setPolicy(bool enabled, bool burnUntrusted, bool revokeUnlimited)",
+      "event CleanExecuted(address indexed wallet, address indexed token, address spender, uint256 amount, bool isApproval, bool success)",
+      "event CleanSkipped(address indexed wallet, address indexed token, address spender, bool isApproval, uint8 reason)",
     ];
-    let provider, signer, contract;
+    const SKIP = ["not opted in", "not delegated", "policy allows"];
 
-    document.getElementById("connect").onclick = async () => {
-      if (!window.ethereum) return alert("No wallet found. Install MetaMask or use a browser with an injected wallet.");
+    // Reads always go through a fixed Base Sepolia RPC, so status shows whatever chain the wallet is on.
+    const reader = new ethers.JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork: true });
+    const cleanerRead = new ethers.Contract(CLEANER, ABI, reader);
+    // sepolia.base.org caps eth_getLogs at 200 blocks; publicnode allows a day of history.
+    const logReader = new ethers.JsonRpcProvider("https://base-sepolia-rpc.publicnode.com", CHAIN_ID, { staticNetwork: true });
+    const cleanerLogs = new ethers.Contract(CLEANER, ABI, logReader);
+
+    const eth = window.ethereum;
+    const state = { account: null, chainId: null, policy: null, delegated: null, busy: null };
+    const $ = (id) => document.getElementById(id);
+    const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+
+    let toastTimer;
+    function toast(text, isError) {
+      const t = $("toast");
+      t.textContent = text;
+      t.className = "show" + (isError ? " error" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (t.className = ""), isError ? 6000 : 3500);
+    }
+
+    function errorText(e) {
+      const code = e?.code ?? e?.info?.error?.code ?? e?.error?.code;
+      if (code === 4001 || code === "ACTION_REJECTED") return "You cancelled the request in your wallet.";
+      if (code === -32002) return "Your wallet already has a request open. Check the wallet window.";
+      if (code === "INSUFFICIENT_FUNDS") return "Not enough Base Sepolia ETH for gas.";
+      const msg = e?.shortMessage || e?.info?.error?.message || e?.message || "Something went wrong.";
+      return msg.length > 160 ? msg.slice(0, 160) + "…" : msg;
+    }
+
+    function setBusy(action) {
+      state.busy = action;
+      render();
+    }
+
+    // --- wallet -----------------------------------------------------------
+
+    async function connect() {
+      if (!eth) return toast("No wallet found. Install MetaMask, Rabby or another injected wallet.", true);
+      setBusy("connect");
       try {
-        provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
-        contract = new ethers.Contract(CLEANER, ABI, signer);
-        await refresh();
+        const accounts = await eth.request({ method: "eth_requestAccounts" });
+        state.account = accounts[0] || null;
+        state.chainId = parseInt(await eth.request({ method: "eth_chainId" }), 16);
+        if (state.chainId !== CHAIN_ID) await switchChain(true);
       } catch (e) {
-        alert(e.message || "Connection failed");
-      }
-    };
-
-    document.getElementById("enable").onclick = async () => {
-      try {
-        const chainId = (await provider.getNetwork()).chainId;
-        if (chainId !== 84532n) {
-          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x14a34" }] });
-          return;
-        }
-        const btn = document.getElementById("enable");
-        btn.disabled = true;
-        btn.textContent = "Confirm in wallet…";
-        const tx = await contract.setPolicy(true, true, true);
-        document.getElementById("msg").textContent = "Waiting for confirmation…";
-        await tx.wait();
-        document.getElementById("msg").textContent = "Policy enabled.";
+        toast(errorText(e), true);
+      } finally {
+        setBusy(null);
         await refresh();
-      } catch (e) {
-        document.getElementById("msg").textContent = e.message || "Failed";
-        document.getElementById("enable").disabled = false;
-        document.getElementById("enable").textContent = "Enable autonomous cleaner";
-      }
-    };
-
-    async function refresh() {
-      const addr = await signer.getAddress();
-      const net = await provider.getNetwork();
-      document.getElementById("addr").textContent = addr.slice(0, 6) + "…" + addr.slice(-4);
-      document.getElementById("chain").textContent = net.chainId === 84532n ? "Base Sepolia" : "Wrong chain (" + net.chainId + ")";
-      document.getElementById("status").style.display = "none";
-      document.getElementById("actions").style.display = "block";
-
-      if (net.chainId === 84532n) {
-        try {
-          const p = await contract.policyOf(addr);
-          const d = await contract.isDelegated(addr);
-          const enabled = p[0];
-          document.getElementById("policy").textContent = enabled ? "yes" : "no";
-          document.getElementById("policy").className = enabled ? "status-yes" : "";
-          document.getElementById("delegated").textContent = d ? "yes" : "no";
-          document.getElementById("delegated").className = d ? "status-yes" : "";
-
-          const btn = document.getElementById("enable");
-          const note = document.getElementById("note");
-          if (enabled) {
-            btn.disabled = true;
-            btn.textContent = "Already enabled";
-            note.style.display = "block";
-            note.innerHTML = d
-              ? "Ready. Send a spam transfer or unlimited approval to this wallet to see autonomous cleaning."
-              : "Policy is on. Delegate this wallet to PyreGuard (EIP-7702) for full burn/revoke. Use <code>cast send ... --auth</code> or a 7702-capable wallet.";
-          } else {
-            btn.disabled = false;
-            btn.textContent = "Enable autonomous cleaner";
-            note.style.display = "none";
-          }
-        } catch (e) {
-          document.getElementById("msg").textContent = "Could not read status.";
-        }
       }
     }
+
+    function isUnknownChain(e) {
+      const code = e?.code ?? e?.data?.originalError?.code;
+      return code === 4902 || /unrecognized chain|not been added|unknown chain/i.test(e?.message || "");
+    }
+
+    // Switch to Base Sepolia, adding it to the wallet first if the wallet doesn't know it.
+    async function switchChain(quiet) {
+      if (!eth) return false;
+      if (!quiet) setBusy("switch");
+      try {
+        try {
+          await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] });
+        } catch (e) {
+          if (!isUnknownChain(e)) throw e;
+          await eth.request({ method: "wallet_addEthereumChain", params: [BASE_SEPOLIA] });
+        }
+        state.chainId = parseInt(await eth.request({ method: "eth_chainId" }), 16);
+        if (state.chainId === CHAIN_ID) toast("Switched to Base Sepolia.");
+        return state.chainId === CHAIN_ID;
+      } catch (e) {
+        toast(errorText(e), true);
+        return false;
+      } finally {
+        if (!quiet) setBusy(null);
+        render();
+      }
+    }
+
+    async function writePolicy(on) {
+      if (!state.account) return connect();
+      setBusy(on ? "enable" : "disable");
+      try {
+        if (state.chainId !== CHAIN_ID && !(await switchChain(true))) return;
+        // A fresh provider per write: ethers binds a BrowserProvider to the network it saw first.
+        const signer = await new ethers.BrowserProvider(eth).getSigner();
+        const tx = await new ethers.Contract(CLEANER, ABI, signer).setPolicy(on, on, on);
+        toast("Submitted. Waiting for Base Sepolia…");
+        await tx.wait();
+        toast(on ? "Autonomous cleaning is on." : "Cleaning is off.");
+      } catch (e) {
+        toast(errorText(e), true);
+      } finally {
+        setBusy(null);
+        await refresh();
+      }
+    }
+
+    // --- reads ------------------------------------------------------------
+
+    async function refresh() {
+      render();
+      if (!state.account) return;
+      try {
+        const [p, d] = await Promise.all([cleanerRead.policyOf(state.account), cleanerRead.isDelegated(state.account)]);
+        state.policy = { enabled: p[0], burn: p[1], revoke: p[2] };
+        state.delegated = d;
+      } catch (e) {
+        toast("Could not read status from Base Sepolia. " + errorText(e), true);
+      }
+      render();
+      loadActivity();
+    }
+
+    let activityRun = 0;
+    async function loadActivity() {
+      if (!state.account) return;
+      const run = ++activityRun;
+      const feed = $("feed");
+      $("feedNote").textContent = "Loading recent PyreCleaner events…";
+      try {
+        const head = await logReader.getBlockNumber();
+        const from = Math.max(0, head - 50000); // ~28 hours at 2s blocks
+        const [done, skipped] = await Promise.all([
+          cleanerLogs.queryFilter(cleanerLogs.filters.CleanExecuted(state.account), from, head),
+          cleanerLogs.queryFilter(cleanerLogs.filters.CleanSkipped(state.account), from, head),
+        ]);
+        if (run !== activityRun) return;
+        const rows = [...done, ...skipped].sort((a, b) => b.blockNumber - a.blockNumber || b.index - a.index).slice(0, 8);
+        feed.replaceChildren();
+        for (const ev of rows) {
+          const a = ev.args;
+          const isExec = ev.fragment.name === "CleanExecuted";
+          const li = document.createElement("li");
+          const left = document.createElement("span");
+          const what = a.isApproval ? "Revoke " + short(a.spender) + " on " + short(a.token) : "Burn " + short(a.token);
+          left.textContent = what;
+          const right = document.createElement("span");
+          right.style.display = "flex"; right.style.gap = "8px"; right.style.alignItems = "center";
+          const badge = document.createElement("span");
+          if (isExec) { badge.className = "badge " + (a.success ? "ok" : "fail"); badge.textContent = a.success ? "Cleaned" : "Token refused"; }
+          else { badge.className = "badge skip"; badge.textContent = "Skipped: " + (SKIP[Number(a.reason)] || "unknown"); }
+          const link = document.createElement("a");
+          link.href = "https://sepolia.basescan.org/tx/" + ev.transactionHash;
+          link.target = "_blank"; link.rel = "noopener"; link.textContent = "↗";
+          right.append(badge, link);
+          li.append(left, right);
+          feed.append(li);
+        }
+        $("feedNote").textContent = rows.length ? "Latest PyreCleaner events for this wallet." : "No cleans for this wallet in the last ~24 hours.";
+      } catch (e) {
+        if (run === activityRun) $("feedNote").textContent = "Could not load events from the public RPC. Try Refresh.";
+      }
+    }
+
+    // --- view -------------------------------------------------------------
+
+    function yesNo(id, v) {
+      const el = $(id);
+      el.textContent = v == null ? "—" : v ? "Yes" : "No";
+      el.className = v ? "yes" : "no";
+    }
+
+    function step(id, done, active) {
+      const el = $(id);
+      el.classList.toggle("done", !!done);
+      el.classList.toggle("active", !done && !!active);
+      el.querySelector(".tick").textContent = done ? "✓" : el.dataset.n;
+    }
+
+    function btn(action, label, opts = {}) {
+      document.querySelectorAll('[data-action="' + action + '"]').forEach((b) => {
+        const busy = state.busy === action;
+        b.disabled = !!opts.disabled || !!state.busy;
+        b.innerHTML = "";
+        if (busy) { const s = document.createElement("span"); s.className = "spin"; b.append(s); }
+        b.append(document.createTextNode(busy ? opts.busyLabel || "Waiting…" : label));
+      });
+    }
+
+    function render() {
+      const connected = !!state.account;
+      const onChain = state.chainId === CHAIN_ID;
+      const p = state.policy;
+
+      // header
+      const pill = $("netPill");
+      pill.className = "pill hide-sm" + (connected ? (onChain ? " ok" : " warn") : "");
+      $("netLabel").textContent = !connected ? "Base Sepolia testnet" : onChain ? "Base Sepolia" : "Wrong network";
+      const cb = $("connectBtn");
+      cb.disabled = state.busy === "connect" || state.busy === "switch";
+      cb.className = connected && onChain ? "btn ghost small mono" : "btn small";
+      cb.textContent = !connected ? (state.busy === "connect" ? "Connecting…" : "Connect wallet")
+        : !onChain ? (state.busy === "switch" ? "Switching…" : "Switch to Base Sepolia")
+        : short(state.account);
+
+      // checklist
+      step("s-connect", connected, !connected);
+      $("s-connect-sub").textContent = connected ? short(state.account) : "Any injected wallet";
+      btn("connect", connected ? "Connected" : "Connect", { disabled: connected, busyLabel: "Connecting…" });
+
+      step("s-chain", connected && onChain, connected && !onChain);
+      $("s-chain-sub").textContent = !connected ? "Chain id 84532. Added to your wallet automatically if missing."
+        : onChain ? "Connected to Base Sepolia (84532)" : "Your wallet is on chain " + state.chainId + ". Switch to continue.";
+      btn("switch", onChain ? "Done" : "Switch", { disabled: !connected || onChain, busyLabel: "Switching…" });
+
+      const enabled = !!p?.enabled;
+      step("s-policy", enabled, connected && onChain && !enabled);
+      btn("enable", enabled ? "Enabled" : !connected ? "Enable" : onChain ? "Enable" : "Switch & enable", { disabled: !connected || enabled, busyLabel: "Confirm in wallet…" });
+
+      step("s-delegate", !!state.delegated, enabled && !state.delegated);
+      btn("howto", "How", { disabled: false });
+      $("delegatePre").textContent =
+        "cast send " + CLEANER + " \\\n  \"setPolicy(bool,bool,bool)\" true true true \\\n  --auth " + GUARD + " \\\n  --private-key $WALLET_KEY \\\n  --rpc-url " + RPC;
+
+      const watched = connected && state.account.toLowerCase() === OPERATOR;
+      step("s-watch", watched, false);
+      const tag = $("s-watch-tag");
+      tag.textContent = watched ? "Watched" : "Owner-managed";
+      tag.className = "pill" + (watched ? " ok" : "");
+      if (watched && !tag.querySelector(".dot")) tag.prepend(Object.assign(document.createElement("span"), { className: "dot" }));
+
+      // policy card
+      const w = $("p-wallet");
+      w.textContent = connected ? short(state.account) : "Not connected";
+      w.className = "mono " + (connected ? "" : "no");
+      yesNo("p-enabled", p ? p.enabled : null);
+      yesNo("p-burn", p ? p.burn : null);
+      yesNo("p-revoke", p ? p.revoke : null);
+      yesNo("p-delegated", connected ? state.delegated : null);
+      btn("disable", "Turn off cleaning", { disabled: !enabled, busyLabel: "Confirm in wallet…" });
+      btn("activity", "Refresh", { disabled: !connected });
+    }
+
+    // --- wiring -----------------------------------------------------------
+
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-action], #connectBtn");
+      if (!b || b.disabled) return;
+      const action = b.id === "connectBtn" ? (!state.account ? "connect" : state.chainId !== CHAIN_ID ? "switch" : null) : b.dataset.action;
+      if (action === "connect") connect();
+      else if (action === "switch") { if (await switchChain()) refresh(); }
+      else if (action === "enable") writePolicy(true);
+      else if (action === "disable") writePolicy(false);
+      else if (action === "activity") loadActivity();
+      else if (action === "howto") $("delegateCmd").classList.toggle("show");
+      else if (action === "copy") {
+        try { await navigator.clipboard.writeText($("delegatePre").textContent); toast("Command copied."); }
+        catch { toast("Copy failed. Select the text and copy it by hand.", true); }
+      }
+    });
+
+    if (eth?.on) {
+      eth.on("chainChanged", (id) => { state.chainId = parseInt(id, 16); render(); });
+      eth.on("accountsChanged", (accounts) => {
+        state.account = accounts[0] || null;
+        state.policy = null; state.delegated = null;
+        $("feed").replaceChildren();
+        refresh();
+      });
+    }
+
+    document.querySelectorAll(".step").forEach((el) => (el.dataset.n = el.querySelector(".tick").textContent));
+
+    // Restore a previous connection without prompting.
+    (async () => {
+      render();
+      if (!eth) return;
+      try {
+        const accounts = await eth.request({ method: "eth_accounts" });
+        if (accounts[0]) {
+          state.account = accounts[0];
+          state.chainId = parseInt(await eth.request({ method: "eth_chainId" }), 16);
+          await refresh();
+        }
+      } catch {}
+    })();
+    // --- hero animation ---------------------------------------------------
+    (() => {
+      const rows = document.getElementById("autoRows");
+      const countEl = document.getElementById("autoCount");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      const EVENTS = [
+        { sym: "CLAIM", why: "Unsolicited airdrop", meta: "Transfer in · 10,000", icon: "?", bg: "rgb(255 107 74 / 0.15)", fg: "#ff6b4a", end: "Burned" },
+        { sym: "WETH", why: "Unlimited approval", meta: "spender 0xbad1…0000", icon: "Ξ", bg: "rgb(130 150 255 / 0.15)", fg: "#9aa8ff", end: "Revoked" },
+        { sym: "USDC", why: "Trusted token", meta: "Transfer in · 250", icon: "$", bg: "rgb(38 161 123 / 0.18)", fg: "#3ecf9b", end: null },
+        { sym: "VOUCHER", why: "Spam list", meta: "Transfer in · 1", icon: "?", bg: "rgb(214 90 255 / 0.15)", fg: "#d65aff", end: "Burned" },
+        { sym: "USDG", why: "Unlimited approval", meta: "spender 0x7a2f…91c3", icon: "$", bg: "rgb(204 255 0 / 0.12)", fg: "#ccff00", end: "Revoked" },
+      ];
+      let count = 0;
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const status = (el, cls, html) => { el.className = "st " + cls; el.innerHTML = html; };
+      function pulse(id) { const p = document.getElementById(id); p.classList.remove("go"); void p.offsetWidth; p.classList.add("go"); }
+      function makeRow(ev) {
+        const li = document.createElement("li");
+        li.className = "arow";
+        li.innerHTML = '<span class="tok"></span><div style="min-width:0"><div style="display:flex;min-width:0"><span class="sym"></span><span class="why"></span></div><span class="meta"></span></div><span class="st"></span>';
+        const tok = li.querySelector(".tok"); tok.textContent = ev.icon; tok.style.background = ev.bg; tok.style.color = ev.fg;
+        li.querySelector(".sym").textContent = ev.sym;
+        li.querySelector(".why").textContent = ev.why;
+        li.querySelector(".meta").textContent = ev.meta;
+        return li;
+      }
+      function settle(li, ev) {
+        const st = li.querySelector(".st");
+        if (ev.end) { status(st, "done", CHECK + ev.end); count++; countEl.textContent = count; li.classList.add("settled"); }
+        else status(st, "lock", LOCK + "Kept");
+      }
+      if (reduce) { EVENTS.forEach((ev) => { const li = makeRow(ev); rows.append(li); settle(li, ev); }); return; }
+      async function loop() {
+        while (true) {
+          rows.replaceChildren(); count = 0; countEl.textContent = "0";
+          for (const ev of EVENTS) {
+            const li = makeRow(ev);
+            const st = li.querySelector(".st");
+            status(st, "detect", "Detected");
+            rows.prepend(li);
+            await wait(700);
+            if (ev.end) {
+              pulse("pulse");
+              status(st, "react", '<span class="spin"></span>Lasna reacting');
+              await wait(1000);
+              pulse("pulse2");
+              await wait(700);
+            } else {
+              await wait(400);
+            }
+            settle(li, ev);
+            await wait(900);
+          }
+          await wait(3500);
+        }
+      }
+      loop();
+    })();
   </script>
 </body>
 </html>
