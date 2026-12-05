@@ -137,7 +137,7 @@
     .auto-card { position: relative; background: #1f1f1f; border-radius: 22px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 60px -30px rgb(0 0 0 / 0.8); overflow: hidden; }
     .auto-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 6px; }
     .auto-title { font-weight: 600; font-size: 17px; }
-    .auto-stats { display: grid; grid-template-columns: auto auto 1fr; gap: 18px; padding: 4px 18px 12px; align-items: end; border-bottom: 1px solid var(--hairline); }
+    .auto-stats { display: grid; grid-template-columns: auto auto; gap: 18px; padding: 4px 18px 12px; align-items: end; border-bottom: 1px solid var(--hairline); }
     .auto-k { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
     .auto-stats b { font-size: 20px; font-weight: 600; }
     .auto-stats b.lime { color: var(--primary); }
@@ -153,7 +153,9 @@
     .pulse { position: absolute; top: 0; left: -30%; width: 30%; height: 100%; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: 0; }
     .pulse.go { animation: travel 0.9s var(--ease) forwards; }
     @keyframes travel { 0% { left: -30%; opacity: 1; } 100% { left: 100%; opacity: 1; } }
-    .auto-rows { list-style: none; margin: 0; padding: 0; height: 176px; overflow: hidden; }
+    .scene-wrap { position: relative; border-bottom: 1px solid var(--hairline); background: radial-gradient(70% 90% at 50% 70%, rgb(204 255 0 / 0.05), transparent 70%); }
+    #scene { display: block; width: 100%; height: 230px; }
+    .scene-cap { position: absolute; left: 14px; bottom: 10px; display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); padding: 3px 9px; border-radius: 999px; background: rgb(25 25 25 / 0.8); box-shadow: 0 0 0 1px var(--hairline); }
     .auto-policy { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 18px; border-bottom: 1px solid var(--hairline); }
     .chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; color: var(--muted); box-shadow: 0 0 0 1px var(--hairline); display: inline-flex; align-items: center; gap: 6px; }
     .chip.on { color: var(--primary); box-shadow: 0 0 0 1px rgb(204 255 0 / 0.25); }
@@ -289,8 +291,6 @@
       .auto { justify-self: stretch; max-width: none; }
       .facts { grid-template-columns: 1fr; }
       .hero, .grid-2 { grid-template-columns: 1fr; }
-      .auto-stats { grid-template-columns: 1fr 1fr; }
-      .auto-wire { grid-column: 1 / -1; }
       .how-grid { grid-template-columns: 1fr 1fr; }
       .proof-grid, .faq { grid-template-columns: 1fr; }
       .faq { gap: 32px; }
@@ -366,12 +366,6 @@
           <a class="btn" href="#setup">Protect a wallet</a>
           <a class="btn ghost" href="#proof">See the on-chain proof</a>
         </div>
-        <ul class="facts">
-          <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><div><b>No keeper</b><span>Reactive runs the loop</span></div></li>
-          <li><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span><div><b>One opt-in</b><span>Then zero signatures</span></div></li>
-          <li><span class="fi"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 5c5 7.4 9 11 9 16.4A9 9 0 1 1 7 21.4C7 16 11 12.4 16 5z"/></svg></span><div><b>Burn or revoke</b><span>Tokens only go to 0x…dEaD</span></div></li>
-        </ul>
-        <p class="built">Live on <span class="bmark"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg>Base Sepolia</span> and <span class="bmark lasna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg>Reactive Lasna</span></p>
       </div>
       <div class="auto" id="auto" aria-label="Animated example of autonomous cleaning">
         <div class="auto-glow"></div>
@@ -383,19 +377,11 @@
           <div class="auto-stats">
             <div><span class="auto-k">Cleaned for you</span><b id="autoCount">0</b></div>
             <div><span class="auto-k">Signatures needed</span><b class="lime">0</b></div>
-            <div class="auto-wire">
-              <span class="auto-k">Reactive loop</span>
-              <div class="wire"><span class="node" id="nodeA" title="Base Sepolia"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg></span><span class="track"><span class="pulse" id="pulse"></span></span><span class="node" id="nodeB" title="Reactive Lasna"><svg class="net lasna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg></span><span class="track"><span class="pulse b" id="pulse2"></span></span><span class="node" id="nodeC" title="Base Sepolia"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg></span></div>
-              <div class="wire-labels"><span>Base</span><span>Lasna</span><span>Base</span></div>
-            </div>
           </div>
-          <div class="auto-policy">
-            <span class="chip on">Burn untrusted</span>
-            <span class="chip on">Revoke unlimited</span>
-            <span class="chip keep">Trusted: USDC</span>
-            <span class="chip watch"><span class="live"></span>Watching</span>
+          <div class="scene-wrap">
+            <canvas id="scene" aria-hidden="true"></canvas>
+            <div class="scene-cap" id="sceneCap"><span class="live"></span><span id="sceneCapText">Watching wallet</span></div>
           </div>
-          <ul class="auto-rows" id="autoRows"></ul>
           <div class="trace" aria-hidden="true">
             <div class="trace-head"><span>Live trace</span><span id="traceTx" class="mono"></span></div>
             <ol id="trace"></ol>
@@ -625,6 +611,324 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <script>
+    // Hero scene: self-contained (no ethers), so it runs even if the wallet code can't load.
+    (() => {
+      const cv = document.getElementById("scene");
+      if (!cv || !cv.getContext) return;
+      const ctx = cv.getContext("2d");
+      const countEl = document.getElementById("autoCount");
+      const capText = document.getElementById("sceneCapText");
+      const trace = document.getElementById("trace");
+      const traceTx = document.getElementById("traceTx");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const LIME = "#ccff00", RED = "#ff6b4a", BLUE = "#0052FF";
+      const FLAME = new Path2D("M16 5c5 7.4 9 11 9 16.4A9 9 0 1 1 7 21.4C7 16 11 12.4 16 5z");
+      let W = 0, H = 230, dpr = 1;
+      function resize() {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = cv.clientWidth || 400;
+        cv.width = W * dpr; cv.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      addEventListener("resize", resize);
+
+      const P = () => ({
+        src: { x: 26, y: H * 0.6 },
+        wallet: { x: W * 0.46, y: H * 0.6 },
+        lasna: { x: W * 0.46, y: 34 },
+        sink: { x: W - 40, y: H * 0.36 },
+        spender: { x: W - 46, y: H * 0.84 },
+      });
+
+      const S = { tokens: [], packets: [], particles: [], floats: [], link: null, fx: { wallet: 0, lasna: 0, sink: 0, shield: 0, spender: 0 }, sweep: 0, count: 3 };
+      countEl.textContent = S.count;
+
+      // --- helpers ---
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      function tween(ms, fn, ease = easeIO) {
+        return new Promise((res) => {
+          const t0 = performance.now();
+          const step = (now) => { const t = Math.min(1, (now - t0) / ms); fn(ease(t)); t < 1 ? requestAnimationFrame(step) : res(); };
+          requestAnimationFrame(step);
+        });
+      }
+      const quad = (a, c, b, t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y });
+      function burst(x, y, n, colors, speed = 2.4, up = -0.6) {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2, v = Math.random() * speed + 0.4;
+          S.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + up, life: 1, decay: 0.012 + Math.random() * 0.02, size: 1 + Math.random() * 2.4, color: colors[i % colors.length] });
+        }
+      }
+      function floatText(x, y, text, color) { S.floats.push({ x, y, text, color, life: 1 }); }
+      function line(who, text, ok) {
+        const li = document.createElement("li");
+        const w = document.createElement("span"); w.className = "who " + who; w.textContent = who;
+        const t = document.createElement("span"); t.className = "what"; t.textContent = text;
+        li.append(w, t);
+        if (ok) { const o = document.createElement("span"); o.className = "ok"; o.textContent = ok; li.append(o); }
+        trace.append(li);
+        while (trace.children.length > 4) trace.firstElementChild.remove();
+      }
+      const fakeTx = () => "0x" + Math.random().toString(16).slice(2, 10) + "…";
+      const cap = (t) => (capText.textContent = t);
+
+      // --- drawing ---
+      function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+      function radio(x, y, color) {
+        ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.stroke();
+        for (const r of [5.5, 9]) {
+          ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 4, Math.PI / 4); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, y, r, Math.PI * 0.75, Math.PI * 1.25); ctx.stroke();
+        }
+      }
+      function token(t) {
+        ctx.save(); ctx.globalAlpha = t.alpha ?? 1; ctx.translate(t.x, t.y); ctx.scale(t.scale ?? 1, t.scale ?? 1);
+        if (t.kind === "spam") {
+          ctx.fillStyle = "rgba(255,107,74,0.14)"; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(255,107,74,0.8)"; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = RED; ctx.font = "600 12px IBM Plex Sans, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", 0, 1);
+        } else if (t.kind === "usdc") {
+          ctx.fillStyle = "#2775CA"; ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.arc(0, 0, 8.5, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 8.5, -Math.PI * 0.38, Math.PI * 0.38); ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.font = "700 11px IBM Plex Sans, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, 1);
+        }
+        ctx.restore();
+        if (t.label && (t.alpha ?? 1) > 0.3) {
+          ctx.save(); ctx.globalAlpha = Math.min(1, t.alpha ?? 1) * 0.9; ctx.fillStyle = "#cfcfca"; ctx.font = "500 10px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.fillText(t.label, t.x, t.y + 25); ctx.restore();
+        }
+      }
+
+      function draw(now) {
+        const p = P();
+        ctx.clearRect(0, 0, W, H);
+        // dot grid
+        ctx.fillStyle = "rgba(255,255,255,0.045)";
+        for (let x = 12; x < W; x += 18) for (let y = 10; y < H; y += 18) ctx.fillRect(x, y, 1, 1);
+        // rails
+        ctx.setLineDash([2, 5]); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,0.10)";
+        ctx.beginPath(); ctx.moveTo(p.src.x + 14, p.src.y); ctx.lineTo(p.wallet.x - 30, p.wallet.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.wallet.x - 4, p.wallet.y - 30); ctx.quadraticCurveTo(p.wallet.x - 70, H * 0.3, p.lasna.x - 4, p.lasna.y + 18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.lasna.x + 4, p.lasna.y + 18); ctx.quadraticCurveTo(p.wallet.x + 70, H * 0.3, p.wallet.x + 4, p.wallet.y - 30); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.wallet.x + 30, p.wallet.y - 6); ctx.lineTo(p.sink.x - 20, p.sink.y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // source: Base Sepolia
+        ctx.fillStyle = BLUE; rr(p.src.x - 9, p.src.y - 9, 18, 18, 4); ctx.fill();
+        ctx.fillStyle = "#8a8a8a"; ctx.font = "500 10px IBM Plex Sans, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Base", p.src.x, p.src.y + 24);
+
+        // Lasna node with pulse rings
+        const lf = S.fx.lasna;
+        if (lf > 0) for (let k = 0; k < 2; k++) {
+          const r = 18 + (1 - lf) * 28 + k * 10; ctx.strokeStyle = `rgba(204,255,0,${lf * (0.5 - k * 0.2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.lasna.x, p.lasna.y, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = "#262626"; rr(p.lasna.x - 16, p.lasna.y - 16, 32, 32, 9); ctx.fill();
+        ctx.strokeStyle = lf > 0 ? `rgba(204,255,0,${0.4 + lf * 0.6})` : "rgba(255,255,255,0.1)"; ctx.lineWidth = 1; rr(p.lasna.x - 16, p.lasna.y - 16, 32, 32, 9); ctx.stroke();
+        radio(p.lasna.x, p.lasna.y, LIME);
+        ctx.fillStyle = "#8a8a8a"; ctx.font = "500 10px IBM Plex Sans, sans-serif"; ctx.textAlign = "left"; ctx.fillText("Reactive Lasna", p.lasna.x + 24, p.lasna.y + 4);
+
+        // radar sweep around the wallet
+        S.sweep += reduce ? 0 : 0.025;
+        const sw = ctx.createConicGradient ? ctx.createConicGradient(S.sweep, p.wallet.x, p.wallet.y) : null;
+        if (sw) {
+          sw.addColorStop(0, "rgba(204,255,0,0.22)"); sw.addColorStop(0.12, "rgba(204,255,0,0)"); sw.addColorStop(1, "rgba(204,255,0,0)");
+          ctx.fillStyle = sw; ctx.beginPath(); ctx.arc(p.wallet.x, p.wallet.y, 54, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(204,255,0,0.10)"; ctx.lineWidth = 1;
+        for (const r of [38, 54]) { ctx.beginPath(); ctx.arc(p.wallet.x, p.wallet.y, r, 0, Math.PI * 2); ctx.stroke(); }
+
+        // shield (kept)
+        if (S.fx.shield > 0) {
+          ctx.strokeStyle = `rgba(127,178,255,${S.fx.shield})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.wallet.x, p.wallet.y, 30 + (1 - S.fx.shield) * 8, 0, Math.PI * 2); ctx.stroke();
+        }
+        // wallet
+        const wf = S.fx.wallet;
+        ctx.save();
+        ctx.shadowColor = "rgba(204,255,0,0.55)"; ctx.shadowBlur = 8 + wf * 22;
+        ctx.fillStyle = "#1d1d1d"; ctx.beginPath(); ctx.arc(p.wallet.x, p.wallet.y, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = `rgba(204,255,0,${0.35 + wf * 0.65})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.wallet.x, p.wallet.y, 24, 0, Math.PI * 2); ctx.stroke();
+        ctx.save(); ctx.translate(p.wallet.x - 10, p.wallet.y - 11); ctx.scale(0.66, 0.66); ctx.fillStyle = LIME; ctx.fill(FLAME); ctx.restore();
+        ctx.fillStyle = "#cfcfca"; ctx.font = "500 10px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.fillText("your wallet", p.wallet.x, p.wallet.y + 40);
+
+        // sink 0x…dEaD
+        const sf = S.fx.sink;
+        ctx.save(); ctx.shadowColor = "rgba(255,107,74,0.8)"; ctx.shadowBlur = sf * 26;
+        ctx.fillStyle = `rgba(255,107,74,${0.08 + sf * 0.25})`; ctx.beginPath(); ctx.arc(p.sink.x, p.sink.y, 17, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(255,107,74,0.6)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.sink.x, p.sink.y, 17, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.save(); ctx.translate(p.sink.x - 7, p.sink.y - 8.5); ctx.scale(0.45, 0.45); ctx.fillStyle = sf > 0.05 ? "#ffb38a" : "rgba(255,107,74,0.85)"; ctx.fill(FLAME); ctx.restore();
+        ctx.fillStyle = "#8a8a8a"; ctx.font = "500 10px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.fillText("0x…dEaD", p.sink.x, p.sink.y + 30);
+
+        // allowance link (approvals)
+        const L = S.link;
+        if (L) {
+          const a = { x: p.wallet.x + 22, y: p.wallet.y + 10 }, b = { x: p.spender.x - 14, y: p.spender.y };
+          ctx.save(); ctx.globalAlpha = L.alpha;
+          ctx.fillStyle = "#2a2020"; ctx.beginPath(); ctx.arc(p.spender.x, p.spender.y, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = L.broken ? "rgba(255,255,255,0.15)" : RED; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = L.broken ? "#8a8a8a" : RED; ctx.font = "600 9px ui-monospace, Menlo, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("0x", p.spender.x, p.spender.y + 0.5); ctx.textBaseline = "alphabetic";
+          ctx.fillStyle = "#8a8a8a"; ctx.font = "500 10px ui-monospace, Menlo, monospace"; ctx.fillText(L.spender, p.spender.x - 4, p.spender.y - 20);
+          const mid = { x: lerp(a.x, b.x, 0.5), y: lerp(a.y, b.y, 0.5) };
+          if (!L.broken) {
+            const e = { x: lerp(a.x, b.x, L.progress), y: lerp(a.y, b.y, L.progress) };
+            ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.shadowColor = RED; ctx.shadowBlur = 10;
+            ctx.setLineDash([6, 4]); ctx.lineDashOffset = -now / 40;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(e.x, e.y); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+            if (L.progress > 0.6) { ctx.fillStyle = RED; ctx.font = "600 10px ui-monospace, Menlo, monospace"; ctx.fillText(L.label, mid.x, mid.y - 8); }
+          } else {
+            const g = L.gap;
+            ctx.strokeStyle = "rgba(255,107,74,0.5)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(lerp(a.x, mid.x, 1 - g * 0.4), lerp(a.y, mid.y, 1 - g * 0.4) + g * 14); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(lerp(b.x, mid.x, 1 - g * 0.4), lerp(b.y, mid.y, 1 - g * 0.4) + g * 14); ctx.stroke();
+            ctx.fillStyle = LIME; ctx.font = "600 10px ui-monospace, Menlo, monospace"; ctx.fillText("allowance 0", mid.x, mid.y - 8);
+          }
+          ctx.restore();
+        }
+
+        // packets with trails
+        for (const k of S.packets) {
+          k.trail.push({ x: k.x, y: k.y }); if (k.trail.length > 14) k.trail.shift();
+          k.trail.forEach((pt, i) => { ctx.fillStyle = `rgba(204,255,0,${(i / k.trail.length) * 0.5})`; ctx.beginPath(); ctx.arc(pt.x, pt.y, 1 + (i / k.trail.length) * 2, 0, Math.PI * 2); ctx.fill(); });
+          ctx.save(); ctx.shadowColor = LIME; ctx.shadowBlur = 14; ctx.fillStyle = "#f4ffcc"; ctx.beginPath(); ctx.arc(k.x, k.y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        // tokens
+        for (const t of S.tokens) {
+          if (t.trail) { t.trail.push({ x: t.x, y: t.y }); if (t.trail.length > 10) t.trail.shift(); t.trail.forEach((pt, i) => { ctx.fillStyle = `rgba(255,255,255,${(i / t.trail.length) * 0.12})`; ctx.beginPath(); ctx.arc(pt.x, pt.y, 2 + i * 0.7, 0, Math.PI * 2); ctx.fill(); }); }
+          token(t);
+        }
+        // particles
+        for (const q of S.particles) {
+          q.x += q.vx; q.y += q.vy; q.vy -= 0.03; q.vx *= 0.97; q.life -= q.decay;
+          ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.size * q.life + 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        S.particles = S.particles.filter((q) => q.life > 0);
+        // floating text
+        for (const f of S.floats) {
+          f.y -= 0.45; f.life -= 0.012;
+          ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.color; ctx.font = "600 11px IBM Plex Sans, sans-serif"; ctx.textAlign = "center"; ctx.fillText(f.text, f.x, f.y);
+        }
+        ctx.globalAlpha = 1;
+        S.floats = S.floats.filter((f) => f.life > 0);
+        // decay effects
+        for (const k in S.fx) S.fx[k] = Math.max(0, S.fx[k] - 0.018);
+      }
+
+      let visible = true;
+      new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(cv);
+      (function frame(now) { if (visible && !document.hidden) draw(now); requestAnimationFrame(frame); })(performance.now());
+
+      // --- choreography ---
+      async function packet(from, ctrl, to, ms) {
+        const k = { x: from.x, y: from.y, trail: [] }; S.packets.push(k);
+        await tween(ms, (t) => { const q = quad(from, ctrl, to, t); k.x = q.x; k.y = q.y; });
+        S.packets.splice(S.packets.indexOf(k), 1);
+      }
+      async function reactiveLoop() {
+        const p = P();
+        await packet({ x: p.wallet.x - 4, y: p.wallet.y - 30 }, { x: p.wallet.x - 70, y: H * 0.3 }, { x: p.lasna.x - 4, y: p.lasna.y + 18 }, 650);
+        S.fx.lasna = 1; cap("Lasna react() → callback");
+        line("lasna", "react() → requestCallback(PyreCleaner)");
+        await wait(250);
+        const p2 = P();
+        await packet({ x: p2.lasna.x + 4, y: p2.lasna.y + 18 }, { x: p2.wallet.x + 70, y: H * 0.3 }, { x: p2.wallet.x + 4, y: p2.wallet.y - 30 }, 650);
+        S.fx.wallet = 1;
+      }
+      function bump() { S.count++; countEl.textContent = S.count; }
+
+      const EVENTS = [
+        { type: "burn", label: "CLAIM", amt: "10,000", from: "0x9f3c…e1a0", rule: "token not trusted" },
+        { type: "revoke", label: "∞ WETH", sym: "WETH", spender: "0xbad1…0000" },
+        { type: "keep", label: "USDC", amt: "250", from: "0x4be0…77d2" },
+        { type: "burn", label: "REWARD", amt: "1", from: "0x0dd1…c0de", rule: "on the spam list" },
+        { type: "revoke", label: "∞ USDG", sym: "USDG", spender: "0x7a2f…91c3" },
+        { type: "burn", label: "VISIT", amt: "888", from: "0x6666…beef", rule: "token not trusted" },
+      ];
+
+      async function runBurn(ev) {
+        let p = P();
+        const t = { kind: "spam", x: p.src.x, y: p.src.y, label: ev.label, alpha: 1, scale: 1, trail: [] };
+        S.tokens.push(t);
+        cap("Incoming transfer on Base");
+        line("base", "Transfer(" + ev.from + " → wallet, " + ev.amt + " " + ev.label + ")");
+        await tween(900, (k) => { p = P(); t.x = lerp(p.src.x, p.wallet.x - 34, k); t.y = p.src.y - Math.sin(k * Math.PI) * 10; });
+        S.fx.wallet = 1;
+        await reactiveLoop();
+        line("base", "onCleanRequest · opted in, delegated · " + ev.rule);
+        cap("PyreGuard → 0x…dEaD");
+        t.trail = [];
+        await tween(650, (k) => { p = P(); const q = quad({ x: p.wallet.x - 34, y: p.wallet.y }, { x: p.wallet.x + 20, y: p.wallet.y - 90 }, p.sink, k); t.x = q.x; t.y = q.y; t.scale = 1 - k * 0.35; }, easeIO);
+        S.tokens.splice(S.tokens.indexOf(t), 1);
+        p = P(); S.fx.sink = 1;
+        burst(p.sink.x, p.sink.y, 46, ["#ff6b4a", "#ffb38a", "#ffd166", LIME, "#fff"], 2.8, -0.8);
+        floatText(p.sink.x - 6, p.sink.y - 26, "burned", "#ffb38a");
+        line("guard", "transfer(0x…dEaD, " + ev.amt + ")", "✓ burned");
+        bump();
+      }
+      async function runRevoke(ev) {
+        const L = { progress: 0, broken: false, gap: 0, alpha: 1, label: ev.label, spender: ev.spender };
+        S.link = L;
+        cap("Unlimited approval on Base");
+        line("base", "Approval(wallet → " + ev.spender + ", ∞ " + ev.sym + ")");
+        S.fx.wallet = 1;
+        await tween(800, (k) => (L.progress = k), easeOut);
+        await reactiveLoop();
+        line("base", "onCleanRequest · unlimited, spender not trusted");
+        cap("PyreGuard → approve(spender, 0)");
+        await wait(200);
+        const p = P();
+        L.broken = true;
+        burst((p.wallet.x + 22 + p.spender.x - 14) / 2, (p.wallet.y + 10 + p.spender.y) / 2, 34, [LIME, "#fff", "#ffd166"], 2.6, -0.2);
+        line("guard", "approve(" + ev.spender + ", 0)", "✓ revoked");
+        bump();
+        await tween(900, (k) => { L.gap = k; L.alpha = 1 - Math.max(0, k - 0.5) * 2; }, easeOut);
+        S.link = null;
+      }
+      async function runKeep(ev) {
+        let p = P();
+        const t = { kind: "usdc", x: p.src.x, y: p.src.y, label: ev.label, alpha: 1, scale: 1, trail: [] };
+        S.tokens.push(t);
+        cap("Incoming USDC on Base");
+        line("base", "Transfer(" + ev.from + " → wallet, " + ev.amt + " USDC)");
+        await tween(900, (k) => { p = P(); t.x = lerp(p.src.x, p.wallet.x - 34, k); t.y = p.src.y - Math.sin(k * Math.PI) * 10; });
+        await reactiveLoop();
+        line("base", "onCleanRequest · USDC is trusted");
+        cap("Trusted, kept in wallet");
+        S.fx.shield = 1;
+        await tween(500, (k) => { p = P(); t.x = lerp(p.wallet.x - 34, p.wallet.x, k); t.y = p.wallet.y; t.scale = 1 - k * 0.6; t.alpha = 1 - k; });
+        S.tokens.splice(S.tokens.indexOf(t), 1);
+        p = P(); floatText(p.wallet.x, p.wallet.y - 34, "kept", "#7fb2ff");
+        line("base", "CleanSkipped(PolicyAllows)", "kept");
+      }
+
+      // initial trace so the console is never empty
+      line("base", "Transfer(0x0dd1…c0de → wallet, 1 REWARD)");
+      line("lasna", "react() → requestCallback(PyreCleaner)");
+      line("base", "onCleanRequest · on the spam list");
+      line("guard", "transfer(0x…dEaD, 1)", "✓ burned");
+      traceTx.textContent = fakeTx();
+      if (reduce) return;
+      (async () => {
+        await wait(900);
+        for (let i = 0; ; i++) {
+          const ev = EVENTS[i % EVENTS.length];
+          trace.replaceChildren(); traceTx.textContent = fakeTx();
+          if (ev.type === "burn") await runBurn(ev);
+          else if (ev.type === "revoke") await runRevoke(ev);
+          else await runKeep(ev);
+          cap("Watching wallet");
+          await wait(1400);
+        }
+      })();
+    })();
+  </script>
   <script>
     const CLEANER = "0x268B8DD4c541419010Bd45A36Fb576738f086Aee";
     const GUARD = "0x9F220C9d986f031a0c8E64cfc8D83C288d794e50";
@@ -1000,114 +1304,6 @@
           await refresh();
         }
       } catch {}
-    })();
-    // --- hero animation ---------------------------------------------------
-    (() => {
-      const rows = document.getElementById("autoRows");
-      const countEl = document.getElementById("autoCount");
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-      const ICON = {
-        weth: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5 3.8 8.3 8 10.7l4.2-2.4L8 1.5Z" opacity=".9"/><path d="M8 11.6 3.8 9.2 8 14.5l4.2-5.3L8 11.6Z" opacity=".6"/></svg>',
-        usd: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 5.2c-.5-.7-1.4-1.1-2.5-1.1-1.5 0-2.5.8-2.5 1.9 0 2.6 5.2 1.4 5.2 4 0 1.1-1.1 1.9-2.7 1.9-1.1 0-2.1-.4-2.6-1.2M8 2.6v1.5m0 7.8v1.5"/></svg>',
-        spam: "?",
-        usdc: '<svg class="coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#2775CA"/><path d="M11.6 8.1a9 9 0 0 0 0 15.8M20.4 8.1a9 9 0 0 1 0 15.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M18.8 12.7c-.5-.9-1.5-1.4-2.8-1.4-1.7 0-2.8.9-2.8 2.1 0 2.9 5.8 1.6 5.8 4.5 0 1.2-1.2 2.1-3 2.1-1.3 0-2.4-.5-2.9-1.4M16 9.6v1.7m0 9.5v1.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
-      };
-      const BASE_MARK = '<span class="chain"><svg viewBox="0 0 16 16"><rect width="16" height="16" fill="#0052FF"/></svg></span>';
-      const FLAME = '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 5c5 7.4 9 11 9 16.4A9 9 0 1 1 7 21.4C7 16 11 12.4 16 5z"/></svg>';
-      const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>';
-      const IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>';
-      const KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>';
-      const EVENTS = [
-        { sym: "CLAIM", why: "Unsolicited airdrop", meta: "Transfer in · 10,000", mark: "spam", kind: "in", end: "Burned", from: "0x9f3c…e1a0", amt: "10,000 CLAIM", rule: "token not trusted" },
-        { sym: "WETH", why: "Unlimited approval", meta: "spender 0xbad1…0000", mark: "weth", kind: "approve", end: "Revoked", spender: "0xbad1…0000", rule: "unlimited, spender not trusted" },
-        { sym: "USDC", why: "Trusted token", meta: "Transfer in · 250", mark: "usdc", kind: "in", end: null, from: "0x4be0…77d2", amt: "250 USDC", rule: "USDC is trusted" },
-        { sym: "REWARD", why: "On the spam list", meta: "Transfer in · 1", mark: "spam", kind: "in", end: "Burned", from: "0x0dd1…c0de", amt: "1 REWARD", rule: "on the spam list" },
-        { sym: "USDG", why: "Unlimited approval", meta: "spender 0x7a2f…91c3", mark: "usdg", kind: "approve", end: "Revoked", spender: "0x7a2f…91c3", rule: "unlimited, spender not trusted" },
-        { sym: "VISIT", why: "Fake claim link token", meta: "Transfer in · 888", mark: "spam", kind: "in", end: "Burned", from: "0x6666…beef", amt: "888 VISIT", rule: "token not trusted" },
-      ];
-      const MAX_ROWS = 3;
-      let count = 0;
-      const trace = document.getElementById("trace");
-      const traceTx = document.getElementById("traceTx");
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const status = (el, cls, html) => { el.className = "st " + cls; el.innerHTML = html; };
-      function pulse(id) { const p = document.getElementById(id); p.classList.remove("go"); void p.offsetWidth; p.classList.add("go"); }
-      function lit(id, ms) { const n = document.getElementById(id); n.classList.add("lit"); setTimeout(() => n.classList.remove("lit"), ms || 700); }
-      function line(who, text, ok) {
-        const li = document.createElement("li");
-        const w = document.createElement("span"); w.className = "who " + who; w.textContent = who;
-        const t = document.createElement("span"); t.className = "what"; t.textContent = text;
-        li.append(w, t);
-        if (ok) { const o = document.createElement("span"); o.className = "ok"; o.textContent = ok; li.append(o); }
-        trace.append(li);
-        while (trace.children.length > 4) trace.firstElementChild.remove();
-      }
-      const fakeTx = () => "0x" + Array.from({ length: 4 }, () => Math.floor(Math.random() * 65536).toString(16).padStart(4, "0")).join("").slice(0, 8) + "…";
-      function makeRow(ev) {
-        const li = document.createElement("li");
-        li.className = "arow";
-        li.innerHTML = '<span class="tok"></span><div style="min-width:0"><div style="display:flex;min-width:0"><span class="sym"></span><span class="why"></span></div><span class="meta"></span></div><span class="st"></span>';
-        const tok = li.querySelector(".tok");
-        tok.className = "tok " + ev.mark;
-        tok.innerHTML = (ICON[ev.mark] || ICON.usd) + BASE_MARK;
-        li.querySelector(".sym").textContent = ev.sym;
-        li.querySelector(".why").textContent = ev.why;
-        li.querySelector(".meta").textContent = ev.meta;
-        return li;
-      }
-      function settle(li, ev, counted) {
-        const st = li.querySelector(".st");
-        if (ev.end) { status(st, "done", (ev.end === "Burned" ? FLAME : SHIELD) + ev.end); if (counted) { count++; countEl.textContent = count; } li.classList.add("settled"); }
-        else { status(st, "lock", LOCK + "Kept"); li.classList.add("settled"); }
-      }
-      function addRow(li) {
-        rows.prepend(li);
-        const extra = [...rows.children].slice(MAX_ROWS);
-        extra.forEach((r) => { r.classList.add("out"); setTimeout(() => r.remove(), 400); });
-      }
-      // Start full: the last few events already handled.
-      [EVENTS[3], EVENTS[2], EVENTS[1]].forEach((ev) => { const li = makeRow(ev); li.style.animation = "none"; rows.append(li); settle(li, ev, false); });
-      count = 2; countEl.textContent = count;
-      line("base", "Transfer(0x0dd1…c0de → wallet, 1 REWARD)");
-      line("lasna", "react() → requestCallback(PyreCleaner)");
-      line("base", "onCleanRequest · on the spam list");
-      line("guard", "transfer(0x…dEaD, 1)", "✓ burned");
-      traceTx.textContent = fakeTx();
-      if (reduce) return;
-      async function loop() {
-        let i = 4;
-        await wait(1800);
-        while (true) {
-          const ev = EVENTS[i++ % EVENTS.length];
-          const li = makeRow(ev);
-          const st = li.querySelector(".st");
-          trace.replaceChildren();
-          traceTx.textContent = fakeTx();
-          status(st, "detect", (ev.kind === "in" ? IN : KEY) + "Detected");
-          addRow(li);
-          lit("nodeA");
-          line("base", ev.kind === "in" ? "Transfer(" + ev.from + " → wallet, " + ev.amt + ")" : "Approval(wallet → " + ev.spender + ", ∞ " + ev.sym + ")");
-          await wait(800);
-          pulse("pulse");
-          setTimeout(() => lit("nodeB", 1100), 450);
-          status(st, "react", '<span class="spin"></span>Lasna reacting');
-          await wait(450);
-          line("lasna", "react() → requestCallback(PyreCleaner)");
-          await wait(700);
-          pulse("pulse2");
-          setTimeout(() => lit("nodeC"), 450);
-          await wait(450);
-          line("base", "onCleanRequest · " + (ev.end ? "opted in, delegated · " : "") + ev.rule);
-          await wait(650);
-          if (ev.end === "Burned") line("guard", "transfer(0x…dEaD, " + ev.amt.split(" ")[0] + ")", "✓ burned");
-          else if (ev.end === "Revoked") line("guard", "approve(" + ev.spender + ", 0)", "✓ revoked");
-          else line("base", "CleanSkipped(PolicyAllows)", "kept");
-          settle(li, ev, true);
-          await wait(2200);
-        }
-      }
-      loop();
     })();
   </script>
 </body>
