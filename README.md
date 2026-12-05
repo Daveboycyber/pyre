@@ -12,6 +12,8 @@ Pyre burns spam tokens and bait NFTs, revokes leftover token approvals, and swee
 
 Pyre is non-custodial. It never sees a private key, and every burn, revoke, and swap is a transaction you sign in your own wallet.
 
+**Try it on mainnet:** the Pyre cleaner is live on **Robinhood Chain mainnet** at **[pyre-mu.vercel.app](https://pyre-mu.vercel.app)**. Connect a Robinhood Chain wallet to scan and clean it with real assets.
+
 > **Reactive Omni Buildathon.** This branch (`reactive-omni-buildathon`) adds **Pyre Reactive**, an autonomous mode where spam burns itself and unlimited approvals revoke themselves, with no bot and no signature. Live demo: **[daveboycyber.github.io/pyre](https://daveboycyber.github.io/pyre/)**. Jump to [Pyre Reactive](#pyre-reactive-reactive-omni-buildathon).
 
 ---
@@ -61,7 +63,7 @@ Deploy steps, the full policy table, and the demo script are in [`contracts/READ
 
 ### Limits
 
-- Testnet only (Base Sepolia → Lasna). Robinhood Chain is not a Reactive origin chain yet.
+- Pyre Reactive is testnet only (Base Sepolia → Lasna), because Robinhood Chain is not a Reactive origin chain yet. The regular Pyre cleaner, where you sign each action, is live on Robinhood Chain mainnet at [pyre-mu.vercel.app](https://pyre-mu.vercel.app).
 - The demo policy (`burnUntrusted`) burns every incoming token that isn't marked trusted. A real wallet should rely on spam lists and trusted tokens.
 - Anyone can send tokens to a watched wallet, and each event costs a reactive execution and a callback, so both contracts have to stay funded and out of debt.
 - A compromised cleaner owner or reactive contract could burn or revoke for opted-in wallets. It could not move funds anywhere except `0x…dEaD`.
