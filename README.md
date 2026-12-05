@@ -12,6 +12,60 @@ Pyre burns spam tokens and bait NFTs, revokes leftover token approvals, and swee
 
 Pyre is non-custodial. It never sees a private key, and every burn, revoke, and swap is a transaction you sign in your own wallet.
 
+> **Reactive Omni Buildathon.** This branch (`reactive-omni-buildathon`) adds **Pyre Reactive**, an autonomous mode where spam burns itself and unlimited approvals revoke themselves, with no bot and no signature. Live demo: **[daveboycyber.github.io/pyre](https://daveboycyber.github.io/pyre/)**. Jump to [Pyre Reactive](#pyre-reactive-reactive-omni-buildathon).
+
+---
+
+## Pyre Reactive (Reactive Omni Buildathon)
+
+**Track:** Set It and Forget It · **Event:** [Reactive Omni Buildathon](https://dorahacks.io/hackathon/reactive-omni-buildathon) · **Demo:** [daveboycyber.github.io/pyre](https://daveboycyber.github.io/pyre/)
+
+The main app cleans a wallet when you ask, and you sign every line. Pyre Reactive does it on its own. A wallet opts in once and delegates itself to a small guard contract (EIP-7702). From then on, a Reactive contract on Lasna watches the wallet on Base Sepolia. When a token arrives or the wallet grants an unlimited approval, it calls back and the wallet burns the token or revokes the approval itself. No keeper or server is involved, and the user doesn't need to be online.
+
+| Step | Chain | What happens |
+|------|-------|--------------|
+| **1. Something lands** | Base Sepolia | A token is sent to the wallet, or the wallet emits `Approval(wallet, spender, value)`. |
+| **2. Lasna reacts** | Reactive Lasna | `PyreReactive` is subscribed only to `Transfer(*, wallet)` and `Approval(wallet, *)` for each protected wallet. `react()` drops zero-value and ERC-721 logs and requests a callback. |
+| **3. Policy decides** | Base Sepolia | `PyreCleaner.onCleanRequest` accepts calls only from the callback proxy on behalf of `PyreReactive`. It then checks the wallet's opt-in, its 7702 delegation, and the trusted, spam and blocked lists. |
+| **4. Guard cleans** | The wallet | `PyreGuard`, running as the wallet's code, does `approve(spender, 0)` or sends the token to `0x…dEaD`. It can do nothing else, and only `PyreCleaner` can call it. |
+
+### Deployed contracts
+
+| Contract | Chain | Address |
+|---|---|---|
+| [`PyreReactive`](contracts/PyreReactive.sol) | Lasna (5318007) | [`0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5`](https://lasna.reactscan.net/address/0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5) |
+| [`PyreCleaner`](contracts/PyreCleaner.sol) | Base Sepolia (84532) | [`0x268B8DD4c541419010Bd45A36Fb576738f086Aee`](https://sepolia.basescan.org/address/0x268B8DD4c541419010Bd45A36Fb576738f086Aee) |
+| [`PyreGuard`](contracts/PyreGuard.sol) | Base Sepolia (84532) | [`0x9F220C9d986f031a0c8E64cfc8D83C288d794e50`](https://sepolia.basescan.org/address/0x9F220C9d986f031a0c8E64cfc8D83C288d794e50) |
+
+Built with Solidity 0.8.29 (Foundry profile `reactive`) and `reactive-lib-omni` v0.1.0 (vendored in `contracts/lib/`). The deployed bytecode of all three matches this source.
+
+### On-chain proof
+
+| Loop | Origin (Base Sepolia) | Reactive (Lasna) | Callback (Base Sepolia) |
+|---|---|---|---|
+| Before delegation | [`0x3be2fd71…`](https://sepolia.basescan.org/tx/0x3be2fd7177b35ca3288a17e34336595aea000df216a53647fd15b906428a15f5) | [`0xb1f4a4d4…`](https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb) | [`0x554138b4…`](https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707): `CleanSkipped(NotDelegated)`, correctly left alone |
+| After delegation | 1 test token sent to the wallet | [`0x75d64413…`](https://lasna.reactscan.net/tx/0x75d644137dd0e74665e9f125fc04da25aae9889c5c96c2252b45d24aaf1a2811) | [`0x3b5decf0…`](https://sepolia.basescan.org/tx/0x3b5decf0ababb702797f36edb5e5b3438dd198726253a65d3ddad6029dbc6f61): token sent to `0x…dEaD`, `CleanExecuted(success: true)` |
+
+### Try it
+
+- **Demo page:** [daveboycyber.github.io/pyre](https://daveboycyber.github.io/pyre/), served by GitHub Pages from [`docs/index.html`](docs/index.html). Connect a wallet and the page switches it to Base Sepolia, adding the network if the wallet doesn't have it. It then shows your policy and delegation status, lets you opt in or out, and lists recent cleans for your wallet.
+- **Delegate with Foundry.** Browser wallets can't sign a 7702 delegation to an arbitrary contract yet. This command delegates and opts in with one transaction:
+  ```bash
+  cast send 0x268B8DD4c541419010Bd45A36Fb576738f086Aee "setPolicy(bool,bool,bool)" true true true \
+    --auth 0x9F220C9d986f031a0c8E64cfc8D83C288d794e50 --private-key $WALLET_KEY --rpc-url https://sepolia.base.org
+  ```
+- **Watch list.** The `PyreReactive` owner adds each wallet with `watch(wallet)` on Lasna. Subscriptions are per wallet on purpose, because a wildcard subscription paid for every ERC-20 event on the chain and fell into debt. So far only the operator wallet is watched.
+- **In-app route:** `npm run dev`, then open `http://localhost:8080/reactive`.
+
+Deploy steps, the full policy table, and the demo script are in [`contracts/README.md`](contracts/README.md#reactive-omni-buildathon-branch-reactive-omni-buildathon).
+
+### Limits
+
+- Testnet only (Base Sepolia → Lasna). Robinhood Chain is not a Reactive origin chain yet.
+- The demo policy (`burnUntrusted`) burns every incoming token that isn't marked trusted. A real wallet should rely on spam lists and trusted tokens.
+- Anyone can send tokens to a watched wallet, and each event costs a reactive execution and a callback, so both contracts have to stay funded and out of debt.
+- A compromised cleaner owner or reactive contract could burn or revoke for opted-in wallets. It could not move funds anywhere except `0x…dEaD`.
+
 ---
 
 ## How it works
@@ -65,8 +119,10 @@ EOA wallets only call `collectFee()`. `clean()` is self-only (`msg.sender == add
 ## Project layout
 
 ```
-contracts/                PyreBatch.sol + deploy notes
-src/routes/               /, /clean, /fees, /privacy, /terms
+contracts/                PyreBatch.sol, Reactive contracts (PyreReactive, PyreCleaner, PyreGuard),
+                          Foundry tests and deploy scripts
+docs/index.html           Pyre Reactive demo page (GitHub Pages)
+src/routes/               /, /clean, /fees, /reactive, /privacy, /terms
 src/components/
   layout/                 Header, footer, logo
   landing/                Hero preview, feature grid, FAQ, CTA banner
@@ -74,7 +130,8 @@ src/components/
   legal/                  Privacy and terms pages
   ui/ brand/ wallet/      Shared primitives, token marks, wallet dialog
 src/lib/
-  web3/                   Scan, classify, execute, receipts, fees, sweep, credits
+  web3/                   Scan, classify, execute, receipts, fees, sweep, credits,
+                          reactive.ts (Reactive demo addresses + ABI)
   brand/                  Stock Token logo data
   site-nav.ts storage.ts  Shared nav config and safe localStorage helpers
 public/                   Static assets incl. the Stock Token snapshot
