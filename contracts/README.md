@@ -219,6 +219,15 @@ spam Transfer / Approval  ──►  PyreReactive.react()  ──►  callback p
 | Reactive execution | Lasna | [`0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb`](https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb) |
 | Callback delivered | Base Sepolia | [`0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707`](https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707) |
 
+That callback emitted `CleanSkipped(reason: NotDelegated)`: the wallet had opted in but was not delegated to PyreGuard yet, so the cleaner left it alone, as designed. After the wallet was delegated, the next incoming transfer was burned with no signature:
+
+| Step | Chain | Transaction |
+|---|---|---|
+| Reactive execution (`CleanRequested`) | Lasna | [`0x75d644137dd0e74665e9f125fc04da25aae9889c5c96c2252b45d24aaf1a2811`](https://lasna.reactscan.net/tx/0x75d644137dd0e74665e9f125fc04da25aae9889c5c96c2252b45d24aaf1a2811) |
+| Callback: 1 token sent to `0x…dEaD`, `CleanExecuted(success: true)` | Base Sepolia | [`0x3b5decf0ababb702797f36edb5e5b3438dd198726253a65d3ddad6029dbc6f61`](https://sepolia.basescan.org/tx/0x3b5decf0ababb702797f36edb5e5b3438dd198726253a65d3ddad6029dbc6f61) |
+
+Checked on 2026-12-05: the deployed runtime bytecode of all three contracts matches this source (`FOUNDRY_PROFILE=reactive`, immutables and metadata masked), `_CALLBACK_SENDER` is the PyreReactive address, `guard()` is PyreGuard, `PyreGuard.CLEANER()` is PyreCleaner, and both contracts have zero debt. Only the operator wallet `0x35d8D13dAF9be2Bdb2d090169620d03a1298f444` is watched so far.
+
 ### What gets cleaned
 
 A wallet opts in with `PyreCleaner.setPolicy(enabled, burnUntrusted, revokeUnlimited)`, called from the wallet itself, and must be delegated to the cleaner's `guard()`.
@@ -287,4 +296,6 @@ Then find the reactive transaction on [Lasna Reactscan](https://lasna.reactscan.
 - **`burnUntrusted` is aggressive.** It burns every incoming token that isn't trusted, so it's meant for burner/demo wallets. Real wallets should rely on the spam lists.
 - **Spam costs gas.** Anyone can send tokens to a watched wallet, and each one costs a reactive execution and a callback. Keep both contracts funded and watch their balances.
 - **One guard per cleaner.** Changing `guard` means wallets have to delegate again.
+- **Opting in is not enough on its own.** A wallet also has to be watched (`watch`, owner only) on Lasna, so wallets that only call `setPolicy` from the demo page are not cleaned.
+- **Public RPC limits.** `sepolia.base.org` caps `eth_getLogs` at 200 blocks, and the Lasna RPC at 30,000. The demo page reads events through `base-sepolia-rpc.publicnode.com`.
 - Base Sepolia only for now. Robinhood Chain isn't a Reactive origin chain yet.

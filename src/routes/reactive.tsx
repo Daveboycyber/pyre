@@ -23,9 +23,14 @@ const PROOF = [
     url: "https://lasna.reactscan.net/tx/0xb1f4a4d4beff5cefbe962328242a538a8176e0cfc7388953e02869e4ade96acb",
   },
   {
-    label: "Callback",
+    label: "Callback (skipped: not yet delegated)",
     hash: "0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707",
     url: "https://sepolia.basescan.org/tx/0x554138b4ed42b3ca826d3473baf2a385134bccdc7524b7e546431331b3ef1707",
+  },
+  {
+    label: "Autonomous burn (CleanExecuted)",
+    hash: "0x3b5decf0ababb702797f36edb5e5b3438dd198726253a65d3ddad6029dbc6f61",
+    url: "https://sepolia.basescan.org/tx/0x3b5decf0ababb702797f36edb5e5b3438dd198726253a65d3ddad6029dbc6f61",
   },
 ];
 
@@ -132,7 +137,9 @@ function ReactiveDemo() {
 
             {enabled && isDelegated && (
               <p style={{ color: "#a3e635", fontSize: "14px", marginTop: "16px" }}>
-                Ready. Send a spam transfer or unlimited approval to this wallet to see the autonomous clean.
+                Ready, once PyreReactive watches this wallet (the owner calls watch() on Lasna).
+                Then an incoming untrusted token is burned and an unlimited approval revoked, with
+                no signature.
               </p>
             )}
 
