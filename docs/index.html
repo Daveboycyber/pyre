@@ -97,7 +97,13 @@
     .auto-stats b { font-size: 22px; font-weight: 600; }
     .auto-stats b.lime { color: var(--primary); }
     .wire { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
-    .wire i { font-style: normal; }
+    .wire { gap: 4px; }
+    .node { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #262626; box-shadow: 0 0 0 1px var(--hairline); transition: box-shadow 0.3s, transform 0.3s var(--ease); }
+    .node.lit { box-shadow: 0 0 0 1px var(--primary), 0 0 14px rgb(204 255 0 / 0.35); transform: scale(1.08); }
+    .net { width: 13px; height: 13px; }
+    .net.lasna { color: var(--primary); width: 14px; height: 14px; }
+    .pill .net { width: 11px; height: 11px; }
+    .wire-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 3px; padding: 0 2px; }
     .track { position: relative; flex: 1; height: 2px; background: rgb(255 255 255 / 0.08); border-radius: 2px; overflow: hidden; min-width: 24px; }
     .pulse { position: absolute; top: 0; left: -30%; width: 30%; height: 100%; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: 0; }
     .pulse.go { animation: travel 0.9s var(--ease) forwards; }
@@ -107,7 +113,14 @@
     .arow:last-child { border-bottom: none; }
     .arow.settled { opacity: 0.55; }
     @keyframes rowIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-    .tok { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+    .tok { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+    .tok svg { width: 16px; height: 16px; }
+    .tok.spam { border: 1px dashed rgb(255 107 74 / 0.5); background: rgb(255 107 74 / 0.1); color: var(--danger); }
+    .tok.weth { background: #2a2f4a; color: #a5b4fc; }
+    .tok.usdg { background: #0f3d2e; color: #5eead4; }
+    .tok.usdc { background: #12305a; color: #7fb2ff; }
+    .tok .chain { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 4px; box-shadow: 0 0 0 2px #1f1f1f; overflow: hidden; display: block; }
+    .tok .chain svg { width: 13px; height: 13px; display: block; }
     .arow .sym { font-weight: 600; margin-right: 6px; }
     .arow .why { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .arow .meta { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; font-family: var(--mono); }
@@ -255,14 +268,15 @@
         <div class="auto-card">
           <div class="auto-head">
             <span class="auto-title">Autopilot</span>
-            <span class="pill ok"><span class="dot"></span>Base Sepolia</span>
+            <span class="pill"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg>Base Sepolia</span>
           </div>
           <div class="auto-stats">
             <div><span class="auto-k">Cleaned for you</span><b id="autoCount">0</b></div>
             <div><span class="auto-k">Signatures needed</span><b class="lime">0</b></div>
             <div class="auto-wire">
               <span class="auto-k">Reactive loop</span>
-              <div class="wire"><i>Base</i><span class="track"><span class="pulse" id="pulse"></span></span><i>Lasna</i><span class="track"><span class="pulse b" id="pulse2"></span></span><i>Base</i></div>
+              <div class="wire"><span class="node" id="nodeA" title="Base Sepolia"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg></span><span class="track"><span class="pulse" id="pulse"></span></span><span class="node" id="nodeB" title="Reactive Lasna"><svg class="net lasna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg></span><span class="track"><span class="pulse b" id="pulse2"></span></span><span class="node" id="nodeC" title="Base Sepolia"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg></span></div>
+              <div class="wire-labels"><span>Base</span><span>Lasna</span><span>Base</span></div>
             </div>
           </div>
           <ul class="auto-rows" id="autoRows"></ul>
@@ -799,23 +813,35 @@
       const countEl = document.getElementById("autoCount");
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-      const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      const ICON = {
+        weth: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5 3.8 8.3 8 10.7l4.2-2.4L8 1.5Z" opacity=".9"/><path d="M8 11.6 3.8 9.2 8 14.5l4.2-5.3L8 11.6Z" opacity=".6"/></svg>',
+        usd: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10.5 5.2c-.5-.7-1.4-1.1-2.5-1.1-1.5 0-2.5.8-2.5 1.9 0 2.6 5.2 1.4 5.2 4 0 1.1-1.1 1.9-2.7 1.9-1.1 0-2.1-.4-2.6-1.2M8 2.6v1.5m0 7.8v1.5"/></svg>',
+        spam: "?",
+      };
+      const BASE_MARK = '<span class="chain"><svg viewBox="0 0 16 16"><rect width="16" height="16" fill="#0052FF"/></svg></span>';
+      const FLAME = '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 5c5 7.4 9 11 9 16.4A9 9 0 1 1 7 21.4C7 16 11 12.4 16 5z"/></svg>';
+      const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>';
+      const IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>';
+      const KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>';
       const EVENTS = [
-        { sym: "CLAIM", why: "Unsolicited airdrop", meta: "Transfer in · 10,000", icon: "?", bg: "rgb(255 107 74 / 0.15)", fg: "#ff6b4a", end: "Burned" },
-        { sym: "WETH", why: "Unlimited approval", meta: "spender 0xbad1…0000", icon: "Ξ", bg: "rgb(130 150 255 / 0.15)", fg: "#9aa8ff", end: "Revoked" },
-        { sym: "USDC", why: "Trusted token", meta: "Transfer in · 250", icon: "$", bg: "rgb(38 161 123 / 0.18)", fg: "#3ecf9b", end: null },
-        { sym: "VOUCHER", why: "Spam list", meta: "Transfer in · 1", icon: "?", bg: "rgb(214 90 255 / 0.15)", fg: "#d65aff", end: "Burned" },
-        { sym: "USDG", why: "Unlimited approval", meta: "spender 0x7a2f…91c3", icon: "$", bg: "rgb(204 255 0 / 0.12)", fg: "#ccff00", end: "Revoked" },
+        { sym: "CLAIM", why: "Unsolicited airdrop", meta: "Transfer in · 10,000", mark: "spam", kind: "in", end: "Burned" },
+        { sym: "WETH", why: "Unlimited approval", meta: "spender 0xbad1…0000", mark: "weth", kind: "approve", end: "Revoked" },
+        { sym: "USDC", why: "Trusted token", meta: "Transfer in · 250", mark: "usdc", kind: "in", end: null },
+        { sym: "REWARD", why: "On the spam list", meta: "Transfer in · 1", mark: "spam", kind: "in", end: "Burned" },
+        { sym: "USDG", why: "Unlimited approval", meta: "spender 0x7a2f…91c3", mark: "usdg", kind: "approve", end: "Revoked" },
       ];
       let count = 0;
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const status = (el, cls, html) => { el.className = "st " + cls; el.innerHTML = html; };
       function pulse(id) { const p = document.getElementById(id); p.classList.remove("go"); void p.offsetWidth; p.classList.add("go"); }
+      function lit(id, ms) { const n = document.getElementById(id); n.classList.add("lit"); setTimeout(() => n.classList.remove("lit"), ms || 700); }
       function makeRow(ev) {
         const li = document.createElement("li");
         li.className = "arow";
         li.innerHTML = '<span class="tok"></span><div style="min-width:0"><div style="display:flex;min-width:0"><span class="sym"></span><span class="why"></span></div><span class="meta"></span></div><span class="st"></span>';
-        const tok = li.querySelector(".tok"); tok.textContent = ev.icon; tok.style.background = ev.bg; tok.style.color = ev.fg;
+        const tok = li.querySelector(".tok");
+        tok.className = "tok " + ev.mark;
+        tok.innerHTML = (ICON[ev.mark] || ICON.usd) + BASE_MARK;
         li.querySelector(".sym").textContent = ev.sym;
         li.querySelector(".why").textContent = ev.why;
         li.querySelector(".meta").textContent = ev.meta;
@@ -823,7 +849,7 @@
       }
       function settle(li, ev) {
         const st = li.querySelector(".st");
-        if (ev.end) { status(st, "done", CHECK + ev.end); count++; countEl.textContent = count; li.classList.add("settled"); }
+        if (ev.end) { status(st, "done", (ev.end === "Burned" ? FLAME : SHIELD) + ev.end); count++; countEl.textContent = count; li.classList.add("settled"); }
         else status(st, "lock", LOCK + "Kept");
       }
       if (reduce) { EVENTS.forEach((ev) => { const li = makeRow(ev); rows.append(li); settle(li, ev); }); return; }
@@ -833,14 +859,17 @@
           for (const ev of EVENTS) {
             const li = makeRow(ev);
             const st = li.querySelector(".st");
-            status(st, "detect", "Detected");
+            status(st, "detect", (ev.kind === "in" ? IN : KEY) + "Detected");
             rows.prepend(li);
+            lit("nodeA");
             await wait(700);
             if (ev.end) {
               pulse("pulse");
+              setTimeout(() => lit("nodeB", 1100), 450);
               status(st, "react", '<span class="spin"></span>Lasna reacting');
               await wait(1000);
               pulse("pulse2");
+              setTimeout(() => lit("nodeC"), 450);
               await wait(700);
             } else {
               await wait(400);
