@@ -27,6 +27,8 @@
       --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    .hero > * { min-width: 0; }
     html { -webkit-font-smoothing: antialiased; }
     body {
       margin: 0;
@@ -52,9 +54,42 @@
     .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); box-shadow: 0 0 0 1px var(--hairline); white-space: nowrap; }
     .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
     .pill.ok .dot { background: var(--primary); box-shadow: 0 0 8px var(--primary); }
-    .pill.warn { color: #ffd166; }
-    .pill.warn .dot { background: #ffd166; }
+    .pill.warn { color: #ffd166; box-shadow: 0 0 0 1px rgb(255 209 102 / 0.35); }
     .bar-right { display: flex; align-items: center; gap: 8px; }
+    .pill.ok::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+
+    /* wallet menu */
+    .wmenu { position: relative; }
+    .wbtn-inner { display: inline-flex; align-items: center; gap: 8px; }
+    .wbtn-inner .net { width: 14px; height: 14px; }
+    .chev { width: 14px; height: 14px; transition: transform 0.25s var(--ease); }
+    [aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .wpanel { position: absolute; right: 0; top: calc(100% + 10px); width: 340px; max-width: calc(100vw - 32px); background: #212121; border-radius: 18px; box-shadow: 0 0 0 1px var(--border), 0 24px 60px -20px rgb(0 0 0 / 0.75); padding: 8px; z-index: 30; transform-origin: top right; animation: pop 0.22s var(--ease); }
+    .wpanel[hidden] { display: none; }
+    @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .wp-head { display: flex; align-items: center; gap: 10px; padding: 10px; }
+    .wp-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px var(--hairline); }
+    .wp-addr { font-size: 14px; color: var(--fg); }
+    .wp-bal { font-size: 12px; color: var(--muted); }
+    .wp-sec { padding: 10px; border-top: 1px solid var(--hairline); }
+    .wp-label { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .wp-net, .wc-row { display: flex; align-items: center; gap: 10px; }
+    .wc-ic { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; display: grid; place-items: center; background: #2a2a2a; box-shadow: 0 0 0 1px var(--hairline); }
+    .wc-ic .net { width: 14px; height: 14px; }
+    .wc-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .wc-name { font-size: 13px; font-weight: 500; }
+    .wc-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+    .wp-dot.bad { background: #ffd166; box-shadow: 0 0 8px #ffd166; }
+    .wp-kv { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+    .wp-kv span:first-child { color: var(--muted); }
+    .wc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .wicon { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+    .wicon:hover { background: rgb(255 255 255 / 0.06); color: var(--fg); text-decoration: none; }
+    .wicon svg { width: 14px; height: 14px; }
+    .wp-disc { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 4px; padding: 10px; border: none; border-top: 1px solid var(--hairline); background: transparent; color: var(--danger); font: 500 13px inherit; font-family: inherit; cursor: pointer; border-radius: 0 0 12px 12px; }
+    .wp-disc:hover { background: rgb(255 107 74 / 0.08); }
+    .wp-disc svg { width: 15px; height: 15px; }
 
     /* buttons */
     .btn {
@@ -108,7 +143,27 @@
     .pulse { position: absolute; top: 0; left: -30%; width: 30%; height: 100%; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: 0; }
     .pulse.go { animation: travel 0.9s var(--ease) forwards; }
     @keyframes travel { 0% { left: -30%; opacity: 1; } 100% { left: 100%; opacity: 1; } }
-    .auto-rows { list-style: none; margin: 0; padding: 0; min-height: 316px; }
+    .auto-rows { list-style: none; margin: 0; padding: 0; height: 252px; overflow: hidden; }
+    .auto-policy { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--hairline); }
+    .chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; color: var(--muted); box-shadow: 0 0 0 1px var(--hairline); display: inline-flex; align-items: center; gap: 6px; }
+    .chip.on { color: var(--primary); box-shadow: 0 0 0 1px rgb(204 255 0 / 0.25); }
+    .chip.keep { color: #7fb2ff; box-shadow: 0 0 0 1px rgb(127 178 255 / 0.25); }
+    .chip.watch { margin-left: auto; }
+    .live { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: blink 1.6s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0.25; } }
+    .arow.out { animation: rowOut 0.4s var(--ease) forwards; }
+    @keyframes rowOut { to { opacity: 0; transform: translateY(6px); } }
+    .trace { border-top: 1px solid var(--hairline); background: #191919; padding: 10px 20px 14px; }
+    .trace-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+    .trace-head .mono { text-transform: none; letter-spacing: 0; }
+    .trace ol { list-style: none; margin: 0; padding: 0; height: 88px; font-family: var(--mono); font-size: 11.5px; line-height: 22px; }
+    .trace li { display: flex; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: rowIn 0.3s var(--ease) both; }
+    .trace .who { width: 42px; flex-shrink: 0; }
+    .trace .who.base { color: #6b9bff; }
+    .trace .who.lasna { color: var(--primary); }
+    .trace .who.guard { color: #ffb38a; }
+    .trace .what { color: #cfcfca; overflow: hidden; text-overflow: ellipsis; }
+    .trace .ok { color: var(--primary); }
     .arow { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 11px 20px; border-bottom: 1px solid var(--hairline); font-size: 14px; animation: rowIn 0.45s var(--ease) both; transition: opacity 0.4s; }
     .arow:last-child { border-bottom: none; }
     .arow.settled { opacity: 0.55; }
@@ -246,8 +301,44 @@
         <img src="favicon.svg" alt="">Pyre <span class="muted" style="font-weight:400;">Reactive</span>
       </a>
       <div class="bar-right">
-        <span id="netPill" class="pill hide-sm"><span class="dot"></span><span id="netLabel">Base Sepolia testnet</span></span>
-        <button id="connectBtn" class="btn small">Connect wallet</button>
+        <div class="wmenu">
+          <button id="connectBtn" class="btn small" aria-haspopup="true" aria-expanded="false">Connect wallet</button>
+          <div id="wpanel" class="wpanel" hidden>
+            <div class="wp-head">
+              <span class="wp-avatar" id="wpAvatar"></span>
+              <div style="min-width:0;flex:1;">
+                <div class="wp-addr mono" id="wpAddr"></div>
+                <div class="wp-bal" id="wpBal">— ETH</div>
+              </div>
+              <button class="wicon" id="wpCopy" title="Copy address" aria-label="Copy wallet address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+              <a class="wicon" id="wpScan" target="_blank" rel="noopener" title="View on Basescan" aria-label="View wallet on Basescan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+            </div>
+            <div class="wp-sec">
+              <p class="wp-label">Network</p>
+              <div class="wp-net" id="wpNet">
+                <span class="wc-ic"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg></span>
+                <div class="wc-main"><span class="wc-name" id="wpNetName">Base Sepolia</span><span class="wc-sub" id="wpNetSub">Chain 84532 · testnet</span></div>
+                <span class="wp-dot" id="wpNetDot"></span>
+              </div>
+              <button class="btn small" id="wpSwitch" data-action="switch-menu" style="width:100%;margin-top:8px;" hidden>Switch to Base Sepolia</button>
+            </div>
+            <div class="wp-sec">
+              <p class="wp-label">Protection</p>
+              <div class="wp-kv"><span>Opted in</span><span id="wpEnabled">—</span></div>
+              <div class="wp-kv"><span>Delegated to PyreGuard</span><span id="wpDelegated">—</span></div>
+              <div class="wp-kv"><span>Watched on Lasna</span><span id="wpWatched">—</span></div>
+            </div>
+            <div class="wp-sec">
+              <p class="wp-label">Contracts</p>
+              <ul class="wc-list">
+            <li class="wc-row"><span class="wc-ic"><svg class="net lasna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></svg></span><div class="wc-main"><span class="wc-name">PyreReactive</span><span class="wc-sub">Lasna 5318007 · <span class="mono">0x41aF…56B5</span></span></div><button class="wicon" data-copy="0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5" title="Copy address" aria-label="Copy PyreReactive address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><a class="wicon" href="https://lasna.reactscan.net/address/0x41aFefbF800c177Ae7e5a4fB0bf54143DBcf56B5" target="_blank" rel="noopener" title="Open in explorer" aria-label="Open PyreReactive in explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+            <li class="wc-row"><span class="wc-ic"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg></span><div class="wc-main"><span class="wc-name">PyreCleaner</span><span class="wc-sub">Base Sepolia · <span class="mono">0x268B…6Aee</span></span></div><button class="wicon" data-copy="0x268B8DD4c541419010Bd45A36Fb576738f086Aee" title="Copy address" aria-label="Copy PyreCleaner address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><a class="wicon" href="https://sepolia.basescan.org/address/0x268B8DD4c541419010Bd45A36Fb576738f086Aee" target="_blank" rel="noopener" title="Open in explorer" aria-label="Open PyreCleaner in explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+            <li class="wc-row"><span class="wc-ic"><svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg></span><div class="wc-main"><span class="wc-name">PyreGuard</span><span class="wc-sub">Base Sepolia · <span class="mono">0x9F22…4e50</span></span></div><button class="wicon" data-copy="0x9F220C9d986f031a0c8E64cfc8D83C288d794e50" title="Copy address" aria-label="Copy PyreGuard address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><a class="wicon" href="https://sepolia.basescan.org/address/0x9F220C9d986f031a0c8E64cfc8D83C288d794e50" target="_blank" rel="noopener" title="Open in explorer" aria-label="Open PyreGuard in explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+              </ul>
+            </div>
+            <button class="wp-disc" id="wpDisconnect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>Disconnect</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -279,7 +370,17 @@
               <div class="wire-labels"><span>Base</span><span>Lasna</span><span>Base</span></div>
             </div>
           </div>
+          <div class="auto-policy">
+            <span class="chip on">Burn untrusted</span>
+            <span class="chip on">Revoke unlimited</span>
+            <span class="chip keep">Trusted: USDC</span>
+            <span class="chip watch"><span class="live"></span>Watching</span>
+          </div>
           <ul class="auto-rows" id="autoRows"></ul>
+          <div class="trace" aria-hidden="true">
+            <div class="trace-head"><span>Live trace</span><span id="traceTx" class="mono"></span></div>
+            <ol id="trace"></ol>
+          </div>
         </div>
       </div>
     </div>
@@ -536,7 +637,7 @@
     const cleanerLogs = new ethers.Contract(CLEANER, ABI, logReader);
 
     const eth = window.ethereum;
-    const state = { account: null, chainId: null, policy: null, delegated: null, busy: null };
+    const state = { account: null, chainId: null, policy: null, delegated: null, balance: null, busy: null };
     const $ = (id) => document.getElementById(id);
     const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 
@@ -569,6 +670,7 @@
       if (!eth) return toast("No wallet found. Install MetaMask, Rabby or another injected wallet.", true);
       setBusy("connect");
       try {
+        try { localStorage.removeItem("pyre-reactive-disconnected"); } catch {}
         const accounts = await eth.request({ method: "eth_requestAccounts" });
         state.account = accounts[0] || null;
         state.chainId = parseInt(await eth.request({ method: "eth_chainId" }), 16);
@@ -634,7 +736,8 @@
       render();
       if (!state.account) return;
       try {
-        const [p, d] = await Promise.all([cleanerRead.policyOf(state.account), cleanerRead.isDelegated(state.account)]);
+        const [p, d, bal] = await Promise.all([cleanerRead.policyOf(state.account), cleanerRead.isDelegated(state.account), reader.getBalance(state.account)]);
+        state.balance = bal;
         state.policy = { enabled: p[0], burn: p[1], revoke: p[2] };
         state.delegated = d;
       } catch (e) {
@@ -716,15 +819,7 @@
       const p = state.policy;
 
       // header
-      const pill = $("netPill");
-      pill.className = "pill hide-sm" + (connected ? (onChain ? " ok" : " warn") : "");
-      $("netLabel").textContent = !connected ? "Base Sepolia testnet" : onChain ? "Base Sepolia" : "Wrong network";
-      const cb = $("connectBtn");
-      cb.disabled = state.busy === "connect" || state.busy === "switch";
-      cb.className = connected && onChain ? "btn ghost small mono" : "btn small";
-      cb.textContent = !connected ? (state.busy === "connect" ? "Connecting…" : "Connect wallet")
-        : !onChain ? (state.busy === "switch" ? "Switching…" : "Switch to Base Sepolia")
-        : short(state.account);
+      renderWallet(connected, onChain);
 
       // checklist
       step("s-connect", connected, !connected);
@@ -764,14 +859,88 @@
       btn("activity", "Refresh", { disabled: !connected });
     }
 
+    // --- wallet menu ------------------------------------------------------
+
+    const BASE_SVG = '<svg class="net" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3.5" fill="#0052FF"/></svg>';
+    const WARN_SVG = '<svg class="net" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+    const CHEV_SVG = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+    function avatarFor(addr) {
+      const h = parseInt(addr.slice(2, 8), 16), h2 = parseInt(addr.slice(-6), 16);
+      return "conic-gradient(from " + (h % 360) + "deg, hsl(" + (h % 360) + " 80% 60%), hsl(" + (h2 % 360) + " 85% 55%), #ccff00, hsl(" + (h % 360) + " 80% 60%))";
+    }
+
+    function renderWallet(connected, onChain) {
+      const cb = $("connectBtn");
+      const panel = $("wpanel");
+      cb.disabled = state.busy === "connect";
+      if (!connected) {
+        cb.className = "btn small";
+        cb.textContent = state.busy === "connect" ? "Connecting…" : "Connect wallet";
+        cb.setAttribute("aria-expanded", "false");
+        panel.hidden = true;
+        return;
+      }
+      cb.className = onChain ? "btn ghost small" : "btn ghost small";
+      cb.innerHTML = '<span class="wbtn-inner">' + (onChain ? BASE_SVG : WARN_SVG) + '<span class="mono"></span>' + CHEV_SVG + "</span>";
+      cb.querySelector(".mono").textContent = short(state.account);
+      cb.setAttribute("aria-expanded", String(!panel.hidden));
+
+      $("wpAvatar").style.background = avatarFor(state.account);
+      $("wpAddr").textContent = short(state.account);
+      $("wpBal").textContent = state.balance == null ? "— ETH on Base Sepolia" : Number(ethers.formatEther(state.balance)).toFixed(4) + " ETH on Base Sepolia";
+      $("wpScan").href = "https://sepolia.basescan.org/address/" + state.account;
+      $("wpNetName").textContent = onChain ? "Base Sepolia" : "Wrong network";
+      $("wpNetSub").textContent = onChain ? "Chain 84532 · testnet" : "Wallet is on chain " + state.chainId + ". Pyre Reactive runs on Base Sepolia.";
+      $("wpNetDot").className = "wp-dot" + (onChain ? "" : " bad");
+      $("wpSwitch").hidden = onChain;
+      $("wpSwitch").disabled = !!state.busy;
+      $("wpSwitch").textContent = state.busy === "switch" ? "Switching…" : "Switch to Base Sepolia";
+      const p = state.policy;
+      yesNo("wpEnabled", p ? p.enabled : null);
+      yesNo("wpDelegated", state.delegated);
+      yesNo("wpWatched", state.account.toLowerCase() === OPERATOR);
+    }
+
+    function toggleMenu(open) {
+      const panel = $("wpanel");
+      const next = open ?? panel.hidden;
+      panel.hidden = !next;
+      $("connectBtn").setAttribute("aria-expanded", String(next));
+    }
+
+    async function copyText(text, label) {
+      try { await navigator.clipboard.writeText(text); toast(label + " copied."); }
+      catch { toast("Copy failed. Select the text and copy it by hand.", true); }
+    }
+
+    async function disconnect() {
+      toggleMenu(false);
+      // Ask the wallet to drop this site's permission where supported (MetaMask, Rabby); always forget it locally.
+      try { await eth?.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }); } catch {}
+      try { localStorage.setItem("pyre-reactive-disconnected", "1"); } catch {}
+      state.account = null; state.policy = null; state.delegated = null; state.balance = null;
+      $("feed").replaceChildren();
+      $("feedNote").textContent = "Connect to see PyreCleaner events for your wallet from the last ~24 hours.";
+      render();
+      toast("Disconnected.");
+    }
+
     // --- wiring -----------------------------------------------------------
 
     document.addEventListener("click", async (e) => {
+      const panel = $("wpanel");
+      if (!panel.hidden && !e.target.closest(".wmenu")) toggleMenu(false);
+      const cp = e.target.closest("[data-copy]");
+      if (cp) return copyText(cp.dataset.copy, "Address");
+      if (e.target.closest("#wpCopy")) return state.account && copyText(state.account, "Address");
+      if (e.target.closest("#wpDisconnect")) return disconnect();
       const b = e.target.closest("[data-action], #connectBtn");
       if (!b || b.disabled) return;
-      const action = b.id === "connectBtn" ? (!state.account ? "connect" : state.chainId !== CHAIN_ID ? "switch" : null) : b.dataset.action;
+      if (b.id === "connectBtn" && state.account) return toggleMenu();
+      const action = b.id === "connectBtn" ? "connect" : b.dataset.action;
       if (action === "connect") connect();
-      else if (action === "switch") { if (await switchChain()) refresh(); }
+      else if (action === "switch" || action === "switch-menu") { if (await switchChain()) refresh(); }
       else if (action === "enable") writePolicy(true);
       else if (action === "disable") writePolicy(false);
       else if (action === "activity") loadActivity();
@@ -782,11 +951,15 @@
       }
     });
 
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("wpanel").hidden) { toggleMenu(false); $("connectBtn").focus(); } });
+
     if (eth?.on) {
       eth.on("chainChanged", (id) => { state.chainId = parseInt(id, 16); render(); });
       eth.on("accountsChanged", (accounts) => {
-        state.account = accounts[0] || null;
-        state.policy = null; state.delegated = null;
+        let off = false;
+        try { off = localStorage.getItem("pyre-reactive-disconnected") === "1"; } catch {}
+        state.account = off ? null : accounts[0] || null;
+        state.policy = null; state.delegated = null; state.balance = null;
         $("feed").replaceChildren();
         refresh();
       });
@@ -799,7 +972,9 @@
       render();
       if (!eth) return;
       try {
-        const accounts = await eth.request({ method: "eth_accounts" });
+        let off = false;
+        try { off = localStorage.getItem("pyre-reactive-disconnected") === "1"; } catch {}
+        const accounts = off ? [] : await eth.request({ method: "eth_accounts" });
         if (accounts[0]) {
           state.account = accounts[0];
           state.chainId = parseInt(await eth.request({ method: "eth_chainId" }), 16);
@@ -824,17 +999,31 @@
       const IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>';
       const KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>';
       const EVENTS = [
-        { sym: "CLAIM", why: "Unsolicited airdrop", meta: "Transfer in · 10,000", mark: "spam", kind: "in", end: "Burned" },
-        { sym: "WETH", why: "Unlimited approval", meta: "spender 0xbad1…0000", mark: "weth", kind: "approve", end: "Revoked" },
-        { sym: "USDC", why: "Trusted token", meta: "Transfer in · 250", mark: "usdc", kind: "in", end: null },
-        { sym: "REWARD", why: "On the spam list", meta: "Transfer in · 1", mark: "spam", kind: "in", end: "Burned" },
-        { sym: "USDG", why: "Unlimited approval", meta: "spender 0x7a2f…91c3", mark: "usdg", kind: "approve", end: "Revoked" },
+        { sym: "CLAIM", why: "Unsolicited airdrop", meta: "Transfer in · 10,000", mark: "spam", kind: "in", end: "Burned", from: "0x9f3c…e1a0", amt: "10,000 CLAIM", rule: "token not trusted" },
+        { sym: "WETH", why: "Unlimited approval", meta: "spender 0xbad1…0000", mark: "weth", kind: "approve", end: "Revoked", spender: "0xbad1…0000", rule: "unlimited, spender not trusted" },
+        { sym: "USDC", why: "Trusted token", meta: "Transfer in · 250", mark: "usdc", kind: "in", end: null, from: "0x4be0…77d2", amt: "250 USDC", rule: "USDC is trusted" },
+        { sym: "REWARD", why: "On the spam list", meta: "Transfer in · 1", mark: "spam", kind: "in", end: "Burned", from: "0x0dd1…c0de", amt: "1 REWARD", rule: "on the spam list" },
+        { sym: "USDG", why: "Unlimited approval", meta: "spender 0x7a2f…91c3", mark: "usdg", kind: "approve", end: "Revoked", spender: "0x7a2f…91c3", rule: "unlimited, spender not trusted" },
+        { sym: "VISIT", why: "Fake claim link token", meta: "Transfer in · 888", mark: "spam", kind: "in", end: "Burned", from: "0x6666…beef", amt: "888 VISIT", rule: "token not trusted" },
       ];
+      const MAX_ROWS = 4;
       let count = 0;
+      const trace = document.getElementById("trace");
+      const traceTx = document.getElementById("traceTx");
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const status = (el, cls, html) => { el.className = "st " + cls; el.innerHTML = html; };
       function pulse(id) { const p = document.getElementById(id); p.classList.remove("go"); void p.offsetWidth; p.classList.add("go"); }
       function lit(id, ms) { const n = document.getElementById(id); n.classList.add("lit"); setTimeout(() => n.classList.remove("lit"), ms || 700); }
+      function line(who, text, ok) {
+        const li = document.createElement("li");
+        const w = document.createElement("span"); w.className = "who " + who; w.textContent = who;
+        const t = document.createElement("span"); t.className = "what"; t.textContent = text;
+        li.append(w, t);
+        if (ok) { const o = document.createElement("span"); o.className = "ok"; o.textContent = ok; li.append(o); }
+        trace.append(li);
+        while (trace.children.length > 4) trace.firstElementChild.remove();
+      }
+      const fakeTx = () => "0x" + Array.from({ length: 4 }, () => Math.floor(Math.random() * 65536).toString(16).padStart(4, "0")).join("").slice(0, 8) + "…";
       function makeRow(ev) {
         const li = document.createElement("li");
         li.className = "arow";
@@ -847,37 +1036,55 @@
         li.querySelector(".meta").textContent = ev.meta;
         return li;
       }
-      function settle(li, ev) {
+      function settle(li, ev, counted) {
         const st = li.querySelector(".st");
-        if (ev.end) { status(st, "done", (ev.end === "Burned" ? FLAME : SHIELD) + ev.end); count++; countEl.textContent = count; li.classList.add("settled"); }
-        else status(st, "lock", LOCK + "Kept");
+        if (ev.end) { status(st, "done", (ev.end === "Burned" ? FLAME : SHIELD) + ev.end); if (counted) { count++; countEl.textContent = count; } li.classList.add("settled"); }
+        else { status(st, "lock", LOCK + "Kept"); li.classList.add("settled"); }
       }
-      if (reduce) { EVENTS.forEach((ev) => { const li = makeRow(ev); rows.append(li); settle(li, ev); }); return; }
+      function addRow(li) {
+        rows.prepend(li);
+        const extra = [...rows.children].slice(MAX_ROWS);
+        extra.forEach((r) => { r.classList.add("out"); setTimeout(() => r.remove(), 400); });
+      }
+      // Start full: the last few events already handled.
+      [EVENTS[3], EVENTS[2], EVENTS[1], EVENTS[0]].forEach((ev) => { const li = makeRow(ev); li.style.animation = "none"; rows.append(li); settle(li, ev, false); });
+      count = 3; countEl.textContent = count;
+      line("base", "Transfer(0x0dd1…c0de → wallet, 1 REWARD)");
+      line("lasna", "react() → requestCallback(PyreCleaner)");
+      line("base", "onCleanRequest · on the spam list");
+      line("guard", "transfer(0x…dEaD, 1)", "✓ burned");
+      traceTx.textContent = fakeTx();
+      if (reduce) return;
       async function loop() {
+        let i = 4;
+        await wait(1800);
         while (true) {
-          rows.replaceChildren(); count = 0; countEl.textContent = "0";
-          for (const ev of EVENTS) {
-            const li = makeRow(ev);
-            const st = li.querySelector(".st");
-            status(st, "detect", (ev.kind === "in" ? IN : KEY) + "Detected");
-            rows.prepend(li);
-            lit("nodeA");
-            await wait(700);
-            if (ev.end) {
-              pulse("pulse");
-              setTimeout(() => lit("nodeB", 1100), 450);
-              status(st, "react", '<span class="spin"></span>Lasna reacting');
-              await wait(1000);
-              pulse("pulse2");
-              setTimeout(() => lit("nodeC"), 450);
-              await wait(700);
-            } else {
-              await wait(400);
-            }
-            settle(li, ev);
-            await wait(900);
-          }
-          await wait(3500);
+          const ev = EVENTS[i++ % EVENTS.length];
+          const li = makeRow(ev);
+          const st = li.querySelector(".st");
+          trace.replaceChildren();
+          traceTx.textContent = fakeTx();
+          status(st, "detect", (ev.kind === "in" ? IN : KEY) + "Detected");
+          addRow(li);
+          lit("nodeA");
+          line("base", ev.kind === "in" ? "Transfer(" + ev.from + " → wallet, " + ev.amt + ")" : "Approval(wallet → " + ev.spender + ", ∞ " + ev.sym + ")");
+          await wait(800);
+          pulse("pulse");
+          setTimeout(() => lit("nodeB", 1100), 450);
+          status(st, "react", '<span class="spin"></span>Lasna reacting');
+          await wait(450);
+          line("lasna", "react() → requestCallback(PyreCleaner)");
+          await wait(700);
+          pulse("pulse2");
+          setTimeout(() => lit("nodeC"), 450);
+          await wait(450);
+          line("base", "onCleanRequest · " + (ev.end ? "opted in, delegated · " : "") + ev.rule);
+          await wait(650);
+          if (ev.end === "Burned") line("guard", "transfer(0x…dEaD, " + ev.amt.split(" ")[0] + ")", "✓ burned");
+          else if (ev.end === "Revoked") line("guard", "approve(" + ev.spender + ", 0)", "✓ revoked");
+          else line("base", "CleanSkipped(PolicyAllows)", "kept");
+          settle(li, ev, true);
+          await wait(2200);
         }
       }
       loop();
